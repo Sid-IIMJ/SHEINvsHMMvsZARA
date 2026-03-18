@@ -1,0 +1,2511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCM Strategy Lab — SHEIN · Zara · H&M</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+/* =====================================================
+   ROOT & RESET
+   ===================================================== */
+:root {
+  --bg: #07090f;
+  --bg2: #0b0f1a;
+  --bg3: #0f1520;
+  --glass: rgba(255,255,255,0.035);
+  --glass2: rgba(255,255,255,0.06);
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --text: #eef0f6;
+  --text2: #8a93aa;
+  --text3: #4a5268;
+  --gold: #d4a843;
+  --gold2: #f0c866;
+  --shein: #ff3355;
+  --shein2: #ff6680;
+  --zara: #2b8fff;
+  --zara2: #66b3ff;
+  --hm: #bf6fff;
+  --hm2: #d699ff;
+  --info-flow: #00e5ff;
+  --prod-flow: #ffa040;
+  --success: #00e87a;
+  --warn: #ff8c42;
+  --font-d: 'Playfair Display', Georgia, serif;
+  --font-s: 'Syne', sans-serif;
+  --font-m: 'JetBrains Mono', monospace;
+  --ease: cubic-bezier(0.4,0,0.2,1);
+  --ease-bounce: cubic-bezier(0.34,1.56,0.64,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-s);
+  overflow:hidden;
+  height:100vh;
+  width:100vw;
+}
+
+/* =====================================================
+   AMBIENT BG LAYERS
+   ===================================================== */
+#bg-layer{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  transition:background 1.2s var(--ease);
+}
+#bg-layer::before{
+  content:'';position:absolute;inset:0;
+  background-image:
+    radial-gradient(ellipse 900px 600px at 15% 20%,rgba(212,168,67,0.07) 0%,transparent 60%),
+    radial-gradient(ellipse 700px 500px at 85% 80%,rgba(43,143,255,0.05) 0%,transparent 60%),
+    radial-gradient(ellipse 600px 400px at 50% 50%,rgba(255,51,85,0.04) 0%,transparent 60%);
+  transition:all 1.2s var(--ease);
+}
+#bg-particles{position:fixed;inset:0;z-index:0;pointer-events:none;}
+#bg-grid{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.015) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,0.015) 1px,transparent 1px);
+  background-size:60px 60px;
+}
+
+/* =====================================================
+   TOP NAV
+   ===================================================== */
+#nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  height:58px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 2rem;
+  background:rgba(7,9,15,0.8);
+  backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{
+  display:flex;align-items:center;gap:10px;
+  font-family:var(--font-d);
+  font-size:1.1rem;
+  font-style:italic;
+  color:var(--gold);
+  letter-spacing:0.01em;
+}
+.nav-logo-dot{
+  width:8px;height:8px;
+  border-radius:50%;
+  background:var(--gold);
+  box-shadow:0 0 10px var(--gold);
+  animation:pulse 2s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{box-shadow:0 0 10px var(--gold)}50%{box-shadow:0 0 20px var(--gold),0 0 40px rgba(212,168,67,0.4)}}
+
+.nav-slides{display:flex;gap:4px;}
+.nav-slide-btn{
+  padding:6px 16px;
+  border-radius:20px;
+  font-family:var(--font-m);
+  font-size:10px;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:all 0.3s var(--ease);
+  color:var(--text2);
+  background:transparent;
+  border:1px solid transparent;
+}
+.nav-slide-btn:hover{color:var(--text);border-color:var(--border2);}
+.nav-slide-btn.active{
+  background:rgba(212,168,67,0.12);
+  border-color:rgba(212,168,67,0.35);
+  color:var(--gold2);
+}
+
+.nav-actions{display:flex;gap:8px;align-items:center;}
+.nav-action-btn{
+  padding:6px 14px;
+  border-radius:8px;
+  font-size:11px;
+  font-family:var(--font-s);
+  font-weight:600;
+  letter-spacing:0.05em;
+  cursor:pointer;
+  transition:all 0.25s;
+  border:1px solid var(--border2);
+  background:var(--glass2);
+  color:var(--text2);
+}
+.nav-action-btn:hover{color:var(--text);border-color:var(--border2);}
+.nav-action-btn.gld{
+  background:rgba(212,168,67,0.12);
+  border-color:rgba(212,168,67,0.4);
+  color:var(--gold);
+}
+.nav-action-btn.gld:hover{background:rgba(212,168,67,0.2);}
+
+/* =====================================================
+   SLIDE SYSTEM
+   ===================================================== */
+#slides-wrap{
+  position:fixed;inset:0;top:58px;z-index:10;
+  overflow:hidden;
+}
+.slide{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  overflow:hidden;
+  opacity:0;
+  pointer-events:none;
+  z-index:1;
+  transition:opacity 0.5s var(--ease);
+}
+.slide.active{
+  opacity:1;
+  pointer-events:all;
+  z-index:5;
+}
+
+/* Slide progress dots */
+#slide-progress{
+  position:fixed;right:1.5rem;top:50%;transform:translateY(-50%);
+  z-index:300;
+  display:flex;flex-direction:column;gap:8px;
+}
+.prog-dot{
+  width:6px;height:6px;
+  border-radius:50%;
+  background:var(--border2);
+  transition:all 0.3s;
+  cursor:pointer;
+}
+.prog-dot.active{
+  background:var(--gold);
+  box-shadow:0 0 8px var(--gold);
+  height:20px;border-radius:3px;
+}
+
+/* =====================================================
+   SHARED COMPONENTS
+   ===================================================== */
+.slide-header{
+  padding:2rem 2.5rem 1.4rem;
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.slide-tag{
+  font-family:var(--font-m);
+  font-size:10px;
+  letter-spacing:0.2em;
+  text-transform:uppercase;
+  color:var(--gold);
+  opacity:0.7;
+  margin-bottom:0.4rem;
+}
+.slide-title{
+  font-family:var(--font-d);
+  font-size:clamp(1.6rem,2.8vw,2.4rem);
+  font-weight:600;
+  line-height:1.15;
+  letter-spacing:-0.01em;
+}
+.slide-title em{font-style:italic;color:var(--gold);}
+.slide-sub{
+  margin-top:0.35rem;
+  font-size:13px;
+  color:var(--text2);
+  font-weight:400;
+  letter-spacing:0.01em;
+}
+
+.glass-card{
+  background:var(--glass);
+  border:1px solid var(--border);
+  border-radius:16px;
+  transition:all 0.3s var(--ease);
+  position:relative;
+  overflow:hidden;
+}
+.glass-card::before{
+  content:'';
+  position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.06),transparent);
+}
+.glass-card:hover{border-color:var(--border2);background:var(--glass2);}
+
+.section-label{
+  font-family:var(--font-m);
+  font-size:9px;
+  letter-spacing:0.2em;
+  text-transform:uppercase;
+  color:var(--text3);
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:0.8rem;
+}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* =====================================================
+   SLIDE 1: NETWORK EXPLORER
+   ===================================================== */
+#slide-1 .body{
+  flex:1;display:grid;
+  grid-template-columns:260px 1fr;
+  overflow:hidden;
+}
+
+/* Control Panel */
+#ctrl-panel{
+  border-right:1px solid var(--border);
+  padding:1.2rem;
+  display:flex;flex-direction:column;gap:1.2rem;
+  overflow-y:auto;
+  background:rgba(7,9,15,0.4);
+}
+.cp-title{
+  font-family:var(--font-m);
+  font-size:9px;letter-spacing:0.2em;
+  text-transform:uppercase;color:var(--text3);
+  padding-bottom:0.5rem;
+  border-bottom:1px solid var(--border);
+}
+.company-selector{
+  display:flex;flex-direction:column;gap:6px;
+}
+.cs-btn{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;
+  border-radius:10px;
+  border:1px solid var(--border);
+  background:var(--glass);
+  cursor:pointer;
+  transition:all 0.25s;
+  position:relative;overflow:hidden;
+}
+.cs-btn:hover{border-color:var(--border2);background:var(--glass2);}
+.cs-btn.active-shein{border-color:rgba(255,51,85,0.5);background:rgba(255,51,85,0.08);}
+.cs-btn.active-zara{border-color:rgba(43,143,255,0.5);background:rgba(43,143,255,0.08);}
+.cs-btn.active-hm{border-color:rgba(191,111,255,0.5);background:rgba(191,111,255,0.08);}
+
+.cs-logo{
+  width:32px;height:32px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-d);font-size:11px;font-weight:700;
+  letter-spacing:-0.5px;flex-shrink:0;
+  font-style:italic;
+}
+.cs-info{flex:1;}
+.cs-name{font-size:13px;font-weight:600;letter-spacing:0.02em;}
+.cs-model{font-size:10px;color:var(--text2);font-family:var(--font-m);}
+
+/* Flow toggles */
+.flow-legend{display:flex;flex-direction:column;gap:6px;}
+.flow-toggle{
+  display:flex;align-items:center;gap:8px;
+  padding:7px 10px;border-radius:8px;
+  border:1px solid var(--border);
+  background:var(--glass);
+  cursor:pointer;transition:all 0.2s;
+}
+.flow-toggle:hover{border-color:var(--border2);}
+.flow-toggle.active{border-color:currentColor;}
+.flow-dot{width:10px;height:4px;border-radius:2px;}
+.flow-label{font-size:11px;font-weight:500;}
+.flow-desc{font-size:9.5px;color:var(--text3);font-family:var(--font-m);}
+
+/* Slider Section */
+.slider-list{display:flex;flex-direction:column;gap:10px;}
+.sl-item{}
+.sl-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.sl-lbl{font-size:11px;color:var(--text2);font-weight:500;}
+.sl-val{
+  font-family:var(--font-m);font-size:10px;
+  color:var(--gold2);
+  background:rgba(212,168,67,0.1);
+  padding:1px 6px;border-radius:4px;
+  min-width:28px;text-align:center;
+}
+input[type=range]{
+  -webkit-appearance:none;width:100%;height:3px;
+  background:rgba(255,255,255,0.1);border-radius:2px;outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:14px;height:14px;border-radius:50%;
+  background:var(--gold);cursor:pointer;
+  box-shadow:0 0 8px rgba(212,168,67,0.5);
+  transition:all 0.2s;
+}
+input[type=range]::-webkit-slider-thumb:hover{
+  transform:scale(1.3);box-shadow:0 0 14px rgba(212,168,67,0.7);
+}
+
+/* =====================================================
+   NETWORK CANVAS AREA
+   ===================================================== */
+#network-area{
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+#network-top{
+  padding:1rem 1.5rem 0.6rem;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  flex-shrink:0;
+}
+.network-view-label{font-size:12px;font-weight:600;letter-spacing:0.05em;color:var(--text2);}
+.legend-row{display:flex;gap:14px;align-items:center;}
+.leg-item{display:flex;align-items:center;gap:5px;}
+.leg-line{width:20px;height:2px;border-radius:1px;}
+.leg-line.dashed{
+  background:repeating-linear-gradient(90deg,currentColor 0,currentColor 4px,transparent 4px,transparent 8px);
+}
+.leg-txt{font-size:10px;font-family:var(--font-m);color:var(--text2);}
+
+#network-canvas-wrap{
+  flex:1;position:relative;
+  overflow:hidden;
+}
+#network-canvas{
+  width:100%;height:100%;display:block;
+}
+
+/* Change insight below chart */
+#slider-insight{
+  padding:0.7rem 1.5rem;
+  border-top:1px solid var(--border);
+  background:rgba(212,168,67,0.04);
+  font-size:12px;
+  color:var(--text2);
+  min-height:42px;
+  display:flex;align-items:center;gap:8px;
+  flex-shrink:0;
+  transition:all 0.4s;
+}
+#slider-insight .si-icon{font-size:14px;flex-shrink:0;}
+#slider-insight .si-text{line-height:1.5;}
+#slider-insight strong{color:var(--gold2);}
+
+/* =====================================================
+   SLIDE 2 — NEW LAYOUT
+   ===================================================== */
+.s2-body {
+  flex:1;
+  display:grid;
+  grid-template-columns:240px 1fr;
+  overflow:hidden;
+  min-height:0;
+}
+
+/* LEFT PANEL */
+.s2-left-panel {
+  border-right:1px solid var(--border);
+  padding:1rem;
+  display:flex;flex-direction:column;gap:0.8rem;
+  overflow-y:auto;
+  background:rgba(7,9,15,0.4);
+}
+
+.brand-strip { display:flex;flex-direction:column;gap:6px; }
+.brand-pill {
+  display:flex;align-items:center;gap:8px;
+  padding:8px 10px;border-radius:10px;
+  border:1px solid var(--border);background:var(--glass);
+  transition:all 0.2s;
+}
+.brand-pill:hover { border-color:var(--border2);background:var(--glass2); }
+.brand-shein { border-color:rgba(255,51,85,0.25)!important;background:rgba(255,51,85,0.05)!important; }
+.brand-zara  { border-color:rgba(43,143,255,0.25)!important;background:rgba(43,143,255,0.05)!important; }
+.brand-hm    { border-color:rgba(191,111,255,0.25)!important;background:rgba(191,111,255,0.05)!important; }
+.brand-logo-svg { height:20px;display:flex;align-items:center;flex-shrink:0; }
+.brand-logo-svg svg { height:20px;width:auto; }
+.brand-tag { font-family:var(--font-m);font-size:9px;letter-spacing:0.1em;opacity:0.7; }
+
+.s2-sliders-title {
+  display:flex;align-items:center;justify-content:space-between;
+  font-family:var(--font-m);font-size:9px;letter-spacing:0.15em;
+  text-transform:uppercase;color:var(--text3);
+  padding-bottom:0.4rem;border-bottom:1px solid var(--border);
+}
+.reset-real-world {
+  padding:3px 9px;border-radius:6px;
+  font-size:9px;font-family:var(--font-m);font-weight:600;letter-spacing:0.05em;
+  cursor:pointer;transition:all 0.2s;
+  border:1px solid rgba(212,168,67,0.3);background:rgba(212,168,67,0.08);color:var(--gold);
+}
+.reset-real-world:hover { background:rgba(212,168,67,0.16); }
+
+.s2-slider-list { display:flex;flex-direction:column;gap:8px; }
+.s2-sl-item {}
+.s2-sl-head { display:flex;justify-content:space-between;align-items:center;margin-bottom:4px; }
+.s2-sl-lbl { font-size:10px;color:var(--text2);font-weight:500; }
+.s2-sl-val {
+  font-family:var(--font-m);font-size:9.5px;color:var(--gold2);
+  background:rgba(212,168,67,0.1);padding:1px 5px;border-radius:4px;
+  min-width:26px;text-align:center;
+}
+
+.s2-insight-box {
+  margin-top:auto;
+  padding:0.7rem 0.8rem;border-radius:10px;
+  border:1px solid rgba(212,168,67,0.15);background:rgba(212,168,67,0.04);
+  display:flex;gap:7px;align-items:flex-start;
+}
+.s2-ib-icon { font-size:13px;flex-shrink:0;margin-top:1px; }
+.s2-ib-text { font-size:10.5px;color:var(--text2);line-height:1.5; }
+.s2-ib-text strong { color:var(--gold2); }
+
+/* RIGHT PANEL */
+.s2-right-panel {
+  display:flex;flex-direction:column;
+  overflow:hidden;padding:0.8rem 1.2rem;gap:0.8rem;min-height:0;
+}
+
+.score-bar-row { display:grid;grid-template-columns:repeat(3,1fr);gap:0.8rem;flex-shrink:0; }
+.score-pill {
+  padding:0.6rem 0.8rem;border-radius:10px;
+  border:1px solid var(--border);background:var(--glass);
+  cursor:pointer;transition:all 0.25s;
+}
+.score-pill:hover { border-color:var(--border2);transform:translateY(-2px); }
+.sp-logo { font-size:13px;font-weight:700;letter-spacing:0.05em;margin-bottom:0.4rem;font-family:var(--font-d);font-style:italic; }
+.sp-bars { display:flex;flex-direction:column;gap:3px; }
+.sp-bar-row { display:flex;align-items:center;gap:6px; }
+.sp-bar-lbl { font-size:8px;color:var(--text3);font-family:var(--font-m);width:50px;flex-shrink:0; }
+.sp-bar-wrap { flex:1;height:3px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden; }
+.sp-bar-fill { height:100%;border-radius:2px;transition:width 0.6s var(--ease); }
+.sp-bar-val { font-family:var(--font-m);font-size:8px;color:var(--text2);width:18px;text-align:right; }
+
+.s2-charts-grid { flex:1;display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;min-height:0; }
+
+.chart-card{
+  padding:1rem 1.2rem 0.7rem;
+  display:flex;flex-direction:column;
+}
+.chart-card-title{
+  font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--text2);margin-bottom:0.7rem;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.chart-wrap{flex:1;min-height:0;position:relative;height:220px;}
+.chart-note{
+  font-family:var(--font-m);font-size:8px;color:var(--text3);
+  margin-top:5px;text-align:center;letter-spacing:0.05em;
+}
+
+/* Zoomable */
+.zoomable { cursor:zoom-in;transition:all 0.25s var(--ease)!important;position:relative; }
+.zoomable:hover {
+  border-color:rgba(212,168,67,0.35)!important;
+  box-shadow:0 4px 24px rgba(212,168,67,0.12)!important;
+  transform:translateY(-2px);
+}
+.zoom-hint { font-size:9px;font-family:var(--font-m);color:var(--text3);letter-spacing:0.05em;opacity:0;transition:opacity 0.2s; }
+.zoomable:hover .zoom-hint { opacity:1; }
+
+.flow-box { cursor:zoom-in;transition:all 0.25s; }
+.flow-box:hover { transform:scale(1.01);box-shadow:0 4px 24px rgba(0,0,0,0.3); }
+.theory-card { cursor:zoom-in; }
+.rec-card2 { cursor:zoom-in; }
+.limit-card2 { cursor:zoom-in; }
+
+/* =====================================================
+   ZOOM OVERLAYS
+   ===================================================== */
+#zoom-overlay {
+  position:fixed;inset:0;z-index:600;
+  background:rgba(7,9,15,0.92);backdrop-filter:blur(20px);
+  display:none;align-items:center;justify-content:center;padding:1.5rem;
+}
+#zoom-overlay.active { display:flex; }
+#zoom-modal {
+  width:min(900px,95vw);max-height:88vh;
+  background:rgba(11,15,26,0.99);
+  border:1px solid var(--border2);border-radius:20px;
+  overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:0 24px 80px rgba(0,0,0,0.8);
+  animation:zoomIn 0.3s var(--ease-bounce);
+}
+@keyframes zoomIn { from{transform:scale(0.88);opacity:0;} to{transform:scale(1);opacity:1;} }
+#zoom-header {
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1rem 1.5rem;border-bottom:1px solid var(--border);
+}
+#zoom-title { font-family:var(--font-d);font-style:italic;font-size:1.1rem;color:var(--gold); }
+#zoom-close {
+  padding:5px 14px;border-radius:8px;font-size:11px;font-weight:600;
+  border:1px solid var(--border2);background:var(--glass2);color:var(--text2);
+  cursor:pointer;transition:all 0.2s;font-family:var(--font-s);
+}
+#zoom-close:hover { color:var(--text); }
+#zoom-body { flex:1;padding:1.5rem 2rem;display:flex;align-items:center;justify-content:center;min-height:0;position:relative; }
+#zoom-body canvas { display:none;max-height:460px; }
+#zoom-body canvas.active { display:block;width:100%!important; }
+
+#card-zoom-overlay {
+  position:fixed;inset:0;z-index:600;
+  background:rgba(7,9,15,0.94);backdrop-filter:blur(20px);
+  display:none;align-items:center;justify-content:center;padding:2rem;
+  cursor:pointer;
+}
+#card-zoom-overlay.active { display:flex; }
+#card-zoom-inner {
+  max-width:680px;width:100%;max-height:85vh;overflow-y:auto;
+  animation:zoomIn 0.3s var(--ease-bounce);
+  cursor:default;
+}
+.czoom-close {
+  position:fixed;top:1.5rem;right:2rem;
+  padding:7px 18px;border-radius:10px;font-size:12px;font-weight:600;
+  border:1px solid var(--border2);background:rgba(11,15,26,0.95);
+  color:var(--text2);cursor:pointer;transition:all 0.2s;
+  font-family:var(--font-s);z-index:601;
+}
+.czoom-close:hover { color:var(--text); }
+
+
+/* =====================================================
+   SLIDE 3: DEMAND vs FORECAST + SCM THEORY
+   ===================================================== */
+#slide-3 .body{
+  flex:1;display:grid;
+  grid-template-columns:1fr 1fr;
+  overflow:hidden;
+  min-height:0;
+}
+
+.s3-left{
+  border-right:1px solid var(--border);
+  overflow-y:auto;
+  padding:1.5rem 2rem;
+  display:flex;flex-direction:column;gap:1.5rem;
+}
+.s3-right{
+  overflow-y:auto;
+  padding:1.5rem 2rem;
+  display:flex;flex-direction:column;gap:1.2rem;
+}
+
+/* Flow comparison boxes */
+.flow-compare{display:flex;flex-direction:column;gap:1rem;}
+.flow-box{
+  border-radius:14px;
+  padding:1.2rem;
+  border:1px solid var(--border);
+}
+.fb-header{
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:1rem;
+}
+.fb-badge{
+  padding:3px 10px;border-radius:20px;
+  font-size:10px;font-weight:700;letter-spacing:0.08em;
+  text-transform:uppercase;font-family:var(--font-m);
+}
+.fb-company{font-size:11px;font-family:var(--font-m);color:var(--text2);}
+
+.flow-chain{display:flex;flex-direction:column;gap:6px;}
+.fc-step{
+  display:flex;align-items:flex-start;gap:10px;
+}
+.fc-num{
+  width:22px;height:22px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-family:var(--font-m);font-weight:600;
+  flex-shrink:0;margin-top:1px;
+}
+.fc-content{}
+.fc-label{font-size:13px;font-weight:600;}
+.fc-detail{font-size:11px;color:var(--text2);margin-top:2px;line-height:1.4;}
+
+.fc-arrow{
+  display:flex;align-items:center;padding-left:32px;
+  color:var(--text3);font-size:16px;
+}
+
+.risk-tag{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:4px 10px;border-radius:20px;
+  font-size:10.5px;font-weight:600;
+  margin-top:0.5rem;
+}
+
+.killer-line{
+  padding:1.2rem 1.5rem;
+  background:linear-gradient(135deg,rgba(212,168,67,0.08),rgba(212,168,67,0.03));
+  border:1px solid rgba(212,168,67,0.25);
+  border-radius:12px;
+  text-align:center;
+}
+.kl-quote{
+  font-family:var(--font-d);
+  font-size:1.2rem;font-style:italic;
+  color:var(--gold2);line-height:1.4;
+}
+
+/* Theory cards */
+.theory-card{
+  padding:1rem 1.2rem;
+  border-radius:12px;
+  border:1px solid var(--border);
+  background:var(--glass);
+  transition:all 0.3s;
+}
+.theory-card:hover{border-color:var(--border2);transform:translateX(3px);}
+.tc-num{
+  font-family:var(--font-m);font-size:9px;letter-spacing:0.15em;
+  color:var(--gold);margin-bottom:0.3rem;
+}
+.tc-title{font-size:13px;font-weight:700;margin-bottom:0.5rem;}
+.tc-old{
+  font-size:11px;color:var(--text2);
+  padding:5px 10px;
+  background:rgba(255,255,255,0.03);border-radius:6px;
+  margin-bottom:4px;font-family:var(--font-m);
+}
+.tc-new{
+  font-size:11px;color:var(--success);
+  padding:5px 10px;
+  background:rgba(0,232,122,0.06);border-radius:6px;
+  font-family:var(--font-m);
+}
+.tc-label{font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-bottom:2px;}
+
+/* =====================================================
+   SLIDE 4: IMPLICATIONS + LIMITATIONS
+   ===================================================== */
+#slide-4 .body{
+  flex:1;display:grid;
+  grid-template-columns:1fr 1fr;
+  overflow:hidden;
+  min-height:0;
+}
+
+.s4-left{
+  overflow-y:auto;
+  padding:1.5rem 2rem;
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;gap:1rem;
+}
+.s4-right{
+  overflow-y:auto;
+  padding:1.5rem 2rem;
+  display:flex;flex-direction:column;gap:1rem;
+}
+
+/* Rec cards */
+.rec-card2{
+  padding:1.1rem 1.3rem;
+  border-radius:12px;
+  border:1px solid var(--border);
+  background:var(--glass);
+  transition:all 0.3s;
+}
+.rec-card2:hover{border-color:rgba(212,168,67,0.25);background:var(--glass2);}
+.rc2-num{
+  font-family:var(--font-d);font-size:2rem;font-weight:300;
+  color:rgba(212,168,67,0.1);line-height:1;margin-bottom:0.3rem;
+}
+.rc2-title{font-size:13px;font-weight:700;margin-bottom:0.2rem;}
+.rc2-theory{
+  font-family:var(--font-m);font-size:9px;
+  letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:0.5rem;
+}
+.rc2-body{font-size:11.5px;color:var(--text2);line-height:1.6;}
+.rc2-kpis{display:flex;gap:5px;margin-top:0.5rem;flex-wrap:wrap;}
+.rc2-kpi{
+  padding:2px 8px;border-radius:10px;
+  font-size:9px;font-family:var(--font-m);font-weight:600;
+}
+
+/* Limitations */
+.limit-card2{
+  padding:1rem 1.2rem;
+  border-radius:12px;
+  border:1px solid rgba(255,140,66,0.15);
+  border-top:2px solid var(--warn);
+  background:rgba(255,140,66,0.04);
+  transition:all 0.3s;
+}
+.limit-card2:hover{background:rgba(255,140,66,0.07);}
+.lc2-top{display:flex;align-items:center;gap:8px;margin-bottom:0.5rem;}
+.lc2-icon{font-size:18px;}
+.lc2-title{font-size:13px;font-weight:700;}
+.lc2-severity{
+  margin-left:auto;
+  padding:2px 7px;border-radius:10px;
+  font-size:9px;font-family:var(--font-m);
+  background:rgba(255,140,66,0.15);color:var(--warn);
+}
+.lc2-text{font-size:11.5px;color:var(--text2);line-height:1.6;}
+
+/* Exec conclusion */
+.exec-box{
+  padding:1.5rem;
+  background:linear-gradient(135deg,rgba(212,168,67,0.06),transparent);
+  border:1px solid rgba(212,168,67,0.2);
+  border-radius:14px;
+  position:relative;overflow:hidden;
+}
+.exec-box::before{
+  content:'"';
+  position:absolute;top:-20px;left:10px;
+  font-family:var(--font-d);font-size:140px;
+  color:rgba(212,168,67,0.05);line-height:1;
+}
+.exec-q{
+  font-family:var(--font-d);
+  font-size:clamp(1rem,1.6vw,1.3rem);
+  font-style:italic;color:var(--text);
+  line-height:1.5;margin-bottom:0.8rem;position:relative;
+}
+.exec-q em{color:var(--gold2);}
+.exec-b{font-size:11.5px;color:var(--text2);line-height:1.7;position:relative;}
+
+/* =====================================================
+   GLOSSARY
+   ===================================================== */
+#glossary-panel{
+  position:fixed;bottom:0;left:0;right:0;z-index:300;
+  max-height:40vh;
+  background:rgba(7,9,15,0.97);
+  backdrop-filter:blur(30px);
+  border-top:1px solid var(--border2);
+  transform:translateY(100%);
+  transition:transform 0.4s var(--ease);
+  overflow:hidden;
+}
+#glossary-panel.open{transform:translateY(0);}
+#glos-inner{
+  padding:1rem 2rem 1.5rem;
+  overflow-y:auto;
+  max-height:calc(40vh - 10px);
+}
+.glos-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:0.8rem;
+}
+.glos-title{font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text2);}
+.glos-close{
+  width:24px;height:24px;border-radius:50%;
+  background:var(--glass2);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;cursor:pointer;color:var(--text2);
+  transition:all 0.2s;
+}
+.glos-close:hover{color:var(--text);}
+.glos-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:0.6rem;
+}
+.gterm{
+  padding:0.6rem 0.8rem;
+  background:var(--glass);border:1px solid var(--border);border-radius:8px;
+}
+.gt-name{
+  font-family:var(--font-m);font-size:9px;
+  letter-spacing:0.08em;color:var(--gold);margin-bottom:3px;
+}
+.gt-def{font-size:10.5px;color:var(--text2);line-height:1.4;}
+
+/* =====================================================
+   STORY OVERLAY
+   ===================================================== */
+#story-ovl{
+  position:fixed;inset:0;z-index:500;
+  background:rgba(7,9,15,0.95);backdrop-filter:blur(30px);
+  display:none;align-items:center;justify-content:center;
+}
+#story-ovl.active{display:flex;}
+.story-modal{
+  max-width:580px;width:90%;
+  background:var(--glass2);
+  border:1px solid var(--border2);border-radius:20px;
+  padding:2.5rem;text-align:center;position:relative;
+}
+.story-close{
+  position:absolute;top:1rem;right:1rem;
+  width:28px;height:28px;border-radius:50%;
+  background:var(--glass);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;cursor:pointer;color:var(--text2);transition:all 0.2s;
+}
+.story-close:hover{color:var(--text);}
+.story-ind{
+  font-family:var(--font-m);font-size:10px;letter-spacing:0.2em;
+  color:var(--text3);margin-bottom:1.2rem;
+}
+.story-t{
+  font-family:var(--font-d);font-size:1.7rem;font-style:italic;
+  color:var(--gold2);margin-bottom:1rem;line-height:1.3;
+}
+.story-b{font-size:13.5px;color:var(--text2);line-height:1.7;margin-bottom:1.8rem;}
+.story-btns{display:flex;gap:8px;justify-content:center;}
+.s-btn{
+  padding:9px 22px;border-radius:10px;
+  font-size:12px;font-weight:600;
+  cursor:pointer;transition:all 0.2s;
+  border:1px solid var(--border2);background:var(--glass);color:var(--text2);
+  font-family:var(--font-s);
+}
+.s-btn.prim{background:rgba(212,168,67,0.15);border-color:rgba(212,168,67,0.4);color:var(--gold);}
+.s-btn:hover{opacity:0.8;}
+
+/* =====================================================
+   EXEC OVERLAY
+   ===================================================== */
+#exec-ovl{
+  position:fixed;inset:0;z-index:500;
+  background:rgba(7,9,15,0.95);backdrop-filter:blur(30px);
+  display:none;align-items:center;justify-content:center;
+}
+#exec-ovl.active{display:flex;}
+.exec-modal{
+  max-width:680px;width:90%;
+  background:var(--glass2);border:1px solid var(--border2);border-radius:20px;
+  padding:2rem 2.5rem;position:relative;
+  max-height:85vh;overflow-y:auto;
+}
+.exec-modal-title{
+  font-family:var(--font-d);font-size:1.6rem;font-style:italic;
+  color:var(--gold);margin-bottom:1.5rem;text-align:center;
+}
+.ep{
+  display:flex;gap:14px;padding:1rem 0;
+  border-bottom:1px solid var(--border);
+}
+.ep:last-child{border-bottom:none;}
+.ep-n{
+  font-family:var(--font-d);font-size:2.2rem;font-weight:300;
+  color:rgba(212,168,67,0.25);line-height:1;min-width:32px;flex-shrink:0;
+}
+.ep-head{font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px;}
+.ep-body{font-size:12px;color:var(--text2);line-height:1.6;}
+
+/* =====================================================
+   SCROLLBARS
+   ===================================================== */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:4px;}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,0.15);}
+
+/* =====================================================
+   ANIMATIONS
+   ===================================================== */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(14px);}
+  to{opacity:1;transform:translateY(0);}
+}
+.fade-up{animation:fadeUp 0.4s var(--ease) backwards;}
+
+@keyframes shimmer{
+  0%{background-position:-200% 0;}
+  100%{background-position:200% 0;}
+}
+
+/* Slide-in gradient transitions per slide */
+.slide[data-slide="1"] #bg-layer{background:radial-gradient(ellipse at 20% 30%,rgba(212,168,67,0.07),transparent 50%);}
+</style>
+</head>
+<body>
+
+<!-- AMBIENT BG -->
+<div id="bg-layer"></div>
+<canvas id="bg-particles"></canvas>
+<div id="bg-grid"></div>
+
+<!-- PROGRESS DOTS -->
+<div id="slide-progress">
+  <div class="prog-dot active" onclick="goSlide(0)"></div>
+  <div class="prog-dot" onclick="goSlide(1)"></div>
+  <div class="prog-dot" onclick="goSlide(2)"></div>
+  <div class="prog-dot" onclick="goSlide(3)"></div>
+</div>
+
+<!-- TOP NAV -->
+<nav id="nav">
+  <div class="nav-logo">
+    <div class="nav-logo-dot"></div>
+    SCM Strategy Lab
+  </div>
+  <div class="nav-slides">
+    <button class="nav-slide-btn active" onclick="goSlide(0)">Network Explorer</button>
+    <button class="nav-slide-btn" onclick="goSlide(1)">Performance Charts</button>
+    <button class="nav-slide-btn" onclick="goSlide(2)">Demand vs Forecast</button>
+    <button class="nav-slide-btn" onclick="goSlide(3)">Implications</button>
+  </div>
+  <div class="nav-actions">
+    <button class="nav-action-btn" onclick="resetAll()">↺ Reset</button>
+    <button class="nav-action-btn" onclick="openStory()">▷ Story Mode</button>
+    <button class="nav-action-btn" onclick="toggleGlossary()">Glossary</button>
+    <button class="nav-action-btn gld" onclick="openExec()">Executive Summary</button>
+  </div>
+</nav>
+
+<!-- ================================================================
+     SLIDES WRAPPER
+     ================================================================ -->
+<div id="slides-wrap">
+
+<!-- ============================
+     SLIDE 1: NETWORK EXPLORER
+     ============================ -->
+<div class="slide active" id="slide-1">
+  <div class="slide-header">
+    <div class="slide-tag">Slide 01 — Distribution Network</div>
+    <h1 class="slide-title">Interactive SCM <em>Network Explorer</em></h1>
+    <p class="slide-sub">Select a company · Toggle information flow vs product flow · Adjust scenario sliders</p>
+  </div>
+  <div class="body">
+    <!-- CONTROL PANEL -->
+    <div id="ctrl-panel">
+
+      <div>
+        <div class="cp-title">Select Company</div>
+        <div class="company-selector" id="company-selector">
+          <div class="cs-btn active-shein" id="csbtn-shein" onclick="selectCompany('shein')">
+            <div class="cs-logo" style="background:rgba(255,51,85,0.15);color:var(--shein);">S</div>
+            <div class="cs-info">
+              <div class="cs-name" style="color:var(--shein)">SHEIN</div>
+              <div class="cs-model">C2M · D2C</div>
+            </div>
+          </div>
+          <div class="cs-btn" id="csbtn-zara" onclick="selectCompany('zara')">
+            <div class="cs-logo" style="background:rgba(43,143,255,0.15);color:var(--zara);">Z</div>
+            <div class="cs-info">
+              <div class="cs-name" style="color:var(--zara)">Zara</div>
+              <div class="cs-model">Centralized DC</div>
+            </div>
+          </div>
+          <div class="cs-btn" id="csbtn-hm" onclick="selectCompany('hm')">
+            <div class="cs-logo" style="background:rgba(191,111,255,0.15);color:var(--hm);">H</div>
+            <div class="cs-info">
+              <div class="cs-name" style="color:var(--hm)">H&amp;M</div>
+              <div class="cs-model">Forecast-Led</div>
+            </div>
+          </div>
+          <div class="cs-btn" id="csbtn-all" onclick="selectCompany('all')">
+            <div class="cs-logo" style="background:rgba(212,168,67,0.15);color:var(--gold);font-size:9px;letter-spacing:0">ALL</div>
+            <div class="cs-info">
+              <div class="cs-name" style="color:var(--gold)">Compare All</div>
+              <div class="cs-model">Side by side</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="cp-title">Flow Type</div>
+        <div class="flow-legend">
+          <div class="flow-toggle active" id="ftog-info" onclick="toggleFlow('info')" style="color:var(--info-flow);border-color:rgba(0,229,255,0.35);">
+            <div class="flow-dot" style="background:var(--info-flow);"></div>
+            <div>
+              <div class="flow-label" style="color:var(--info-flow)">Information Flow</div>
+              <div class="flow-desc">Data signals, demand pulses</div>
+            </div>
+          </div>
+          <div class="flow-toggle active" id="ftog-prod" onclick="toggleFlow('prod')" style="color:var(--prod-flow);border-color:rgba(255,160,64,0.35);">
+            <div class="flow-dot" style="background:var(--prod-flow);"></div>
+            <div>
+              <div class="flow-label" style="color:var(--prod-flow)">Product Flow</div>
+              <div class="flow-desc">Physical goods movement</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- NETWORK AREA -->
+    <div id="network-area">
+      <div id="network-top">
+        <span class="network-view-label" id="network-view-label">SHEIN — C2M Distribution Network</span>
+        <div class="legend-row">
+          <div class="leg-item">
+            <div class="leg-line" style="background:var(--info-flow)"></div>
+            <span class="leg-txt">Information</span>
+          </div>
+          <div class="leg-item">
+            <div class="leg-line" style="background:var(--prod-flow)"></div>
+            <span class="leg-txt">Product</span>
+          </div>
+          <div class="leg-item">
+            <div class="leg-line dashed" style="color:var(--info-flow)"></div>
+            <span class="leg-txt">Feedback</span>
+          </div>
+        </div>
+      </div>
+      <div id="network-canvas-wrap">
+        <canvas id="network-canvas"></canvas>
+      </div>
+      <div id="slider-insight">
+        <span class="si-icon">💡</span>
+        <span class="si-text">Adjust sliders to see how each company responds under different supply chain conditions.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================
+     SLIDE 2: PERFORMANCE CHARTS
+     ============================ -->
+<div class="slide" id="slide-2">
+  <div class="slide-header" style="padding:1.2rem 2rem 0.9rem;">
+    <div class="slide-tag">Slide 02 — Performance Benchmarks</div>
+    <h1 class="slide-title" style="font-size:clamp(1.3rem,2.2vw,2rem)">SCM <em>Performance</em> Comparison</h1>
+    <p class="slide-sub">Adjust sliders to model scenarios · Click any chart or card to zoom fullscreen</p>
+  </div>
+  <div class="s2-body">
+
+    <!-- LEFT: sliders + brand logos -->
+    <div class="s2-left-panel">
+
+      <!-- Brand identity strip -->
+      <div class="brand-strip">
+        <div class="brand-pill brand-shein">
+          <div class="brand-logo-svg shein-logo">
+            <svg viewBox="0 0 60 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <text x="2" y="18" font-family="Arial Black,sans-serif" font-weight="900" font-size="16" fill="#ff3355" letter-spacing="-0.5">SHEIN</text>
+            </svg>
+          </div>
+          <div class="brand-tag" style="color:var(--shein)">C2M · D2C</div>
+        </div>
+        <div class="brand-pill brand-zara">
+          <div class="brand-logo-svg">
+            <svg viewBox="0 0 52 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <text x="1" y="19" font-family="Georgia,serif" font-weight="700" font-size="17" fill="#2b8fff" letter-spacing="2">ZARA</text>
+            </svg>
+          </div>
+          <div class="brand-tag" style="color:var(--zara)">Centralized DC</div>
+        </div>
+        <div class="brand-pill brand-hm">
+          <div class="brand-logo-svg">
+            <svg viewBox="0 0 40 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <text x="1" y="19" font-family="Arial Black,sans-serif" font-weight="900" font-size="18" fill="#bf6fff">H&amp;M</text>
+            </svg>
+          </div>
+          <div class="brand-tag" style="color:var(--hm)">Forecast-Led</div>
+        </div>
+      </div>
+
+      <div class="s2-sliders-title">
+        <span>Scenario Controls</span>
+        <button class="reset-real-world" onclick="resetToRealWorld()">↺ Real World</button>
+      </div>
+      <div class="s2-slider-list" id="s2-slider-list"></div>
+
+      <!-- Insight box -->
+      <div class="s2-insight-box" id="s2-insight-box">
+        <div class="s2-ib-icon">💡</div>
+        <div class="s2-ib-text" id="s2-ib-text">Move a slider to see its strategic impact on the companies.</div>
+      </div>
+    </div>
+
+    <!-- RIGHT: charts grid -->
+    <div class="s2-right-panel">
+      <!-- Score bar row -->
+      <div class="score-bar-row">
+        <div class="score-pill" id="sp-shein" onclick="openZoom('radar')">
+          <div class="sp-logo" style="color:var(--shein)">SHEIN</div>
+          <div class="sp-bars" id="spb-shein"></div>
+        </div>
+        <div class="score-pill" id="sp-zara" onclick="openZoom('radar')">
+          <div class="sp-logo" style="color:var(--zara)">Zara</div>
+          <div class="sp-bars" id="spb-zara"></div>
+        </div>
+        <div class="score-pill" id="sp-hm" onclick="openZoom('radar')">
+          <div class="sp-logo" style="color:var(--hm)">H&amp;M</div>
+          <div class="sp-bars" id="spb-hm"></div>
+        </div>
+      </div>
+
+      <div class="s2-charts-grid">
+        <div class="glass-card chart-card zoomable" onclick="openZoom('radar')" title="Click to zoom">
+          <div class="chart-card-title">
+            <span>Strategic Capability Radar</span>
+            <span class="zoom-hint">⤢ Zoom</span>
+          </div>
+          <div class="chart-wrap"><canvas id="radar-chart"></canvas></div>
+          <div class="chart-note">Illustrative estimates · Public SCM benchmarks</div>
+        </div>
+        <div class="glass-card chart-card zoomable" onclick="openZoom('bar')" title="Click to zoom">
+          <div class="chart-card-title">
+            <span>Key SCM Metrics</span>
+            <span class="zoom-hint">⤢ Zoom</span>
+          </div>
+          <div class="chart-wrap"><canvas id="bar-chart"></canvas></div>
+          <div class="chart-note">Illustrative estimates · Public SCM benchmarks</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ZOOM OVERLAY -->
+<div id="zoom-overlay" onclick="closeZoom()">
+  <div id="zoom-modal" onclick="event.stopPropagation()">
+    <div id="zoom-header">
+      <span id="zoom-title"></span>
+      <button onclick="closeZoom()" id="zoom-close">✕ Close</button>
+    </div>
+    <div id="zoom-body">
+      <canvas id="zoom-radar-chart"></canvas>
+      <canvas id="zoom-bar-chart"></canvas>
+    </div>
+    <div class="chart-note" style="text-align:center;padding:0.5rem">Illustrative estimates · Public SCM benchmarks · Slider-adjusted</div>
+  </div>
+</div>
+
+
+<!-- ============================
+     SLIDE 3: DEMAND vs FORECAST
+     ============================ -->
+<div class="slide" id="slide-3">
+  <div class="slide-header">
+    <div class="slide-tag">Slide 03 — Core Theory</div>
+    <h1 class="slide-title"><em>Demand-Driven</em> vs Forecast-Driven Supply Chains</h1>
+    <p class="slide-sub">SCM theory implications · C2M architecture · LATR model · Information as competitive advantage</p>
+  </div>
+  <div class="body">
+
+    <!-- LEFT: Flow comparison + killer line -->
+    <div class="s3-left">
+      <div class="section-label">Production Logic Comparison</div>
+
+      <div class="flow-compare">
+        <!-- FORECAST-DRIVEN -->
+        <div class="flow-box" style="background:rgba(255,255,255,0.025);border-color:rgba(255,255,255,0.1)" onclick="zoomCard(this)">
+          <div class="fb-header">
+            <div class="fb-badge" style="background:rgba(167,139,250,0.15);color:var(--hm2)">Forecast-Driven</div>
+            <div class="fb-company">Zara (traditional) · H&M</div>
+          </div>
+          <div class="flow-chain">
+            <div class="fc-step">
+              <div class="fc-num" style="background:rgba(167,139,250,0.12);color:var(--hm2)">1</div>
+              <div class="fc-content">
+                <div class="fc-label">Trend Prediction</div>
+                <div class="fc-detail">Analysts predict: "Floral dresses will trend next season"</div>
+              </div>
+            </div>
+            <div class="fc-arrow">↓</div>
+            <div class="fc-step">
+              <div class="fc-num" style="background:rgba(167,139,250,0.12);color:var(--hm2)">2</div>
+              <div class="fc-content">
+                <div class="fc-label">Large Commitment</div>
+                <div class="fc-detail">Produce <strong style="color:var(--text)">50,000 units</strong> at scale for cost efficiency</div>
+              </div>
+            </div>
+            <div class="fc-arrow">↓</div>
+            <div class="fc-step">
+              <div class="fc-num" style="background:rgba(167,139,250,0.12);color:var(--hm2)">3</div>
+              <div class="fc-content">
+                <div class="fc-label">Inventory Allocation</div>
+                <div class="fc-detail">Push product to stores — hope the forecast was right</div>
+              </div>
+            </div>
+            <div class="fc-arrow">↓</div>
+            <div class="fc-step">
+              <div class="fc-num" style="background:rgba(255,140,66,0.15);color:var(--warn)">!</div>
+              <div class="fc-content">
+                <div class="fc-label" style="color:var(--warn)">Markdown Risk</div>
+                <div class="fc-detail">Unsold stock → discounting → margin erosion → 28% markdown rate</div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="risk-tag" style="background:rgba(255,140,66,0.12);color:var(--warn)">
+              ⚠ Overstock / markdowns / capital locked in inventory
+            </div>
+          </div>
+        </div>
+
+        <!-- DEMAND-DRIVEN -->
+        <div class="flow-box" style="background:rgba(255,51,85,0.04);border-color:rgba(255,51,85,0.25)" onclick="zoomCard(this)">
+          <div class="fb-header">
+            <div class="fb-badge" style="background:rgba(255,51,85,0.15);color:var(--shein2)">Demand-Driven</div>
+            <div class="fb-company">SHEIN — C2M Architecture</div>
+          </div>
+          <div class="flow-chain">
+            <div class="fc-step">
+              <div class="fc-num" style="background:rgba(0,229,255,0.12);color:var(--info-flow)">1</div>
+              <div class="fc-content">
+                <div class="fc-label">Consumer Signal</div>
+                <div class="fc-detail">Browse, click, wishlist, engagement data captured live</div>
+              </div>
+            </div>
+            <div class="fc-arrow" style="color:var(--shein)">↓</div>
+            <div class="fc-step">
+              <div class="fc-num" style="background:rgba(255,51,85,0.12);color:var(--shein2)">2</div>
+              <div class="fc-content">
+                <div class="fc-label">Micro-Batch Launch <span style="font-family:var(--font-m);font-size:10px;color:var(--shein)">(LATR)</span></div>
+                <div class="fc-detail">Launch <strong style="color:var(--text)">100–200 units</strong> of floral dress → observe real demand</div>
+              </div>
+            </div>
+            <div class="fc-arrow" style="color:var(--shein)">↓</div>
+            <div class="fc-step">
+              <div class="fc-num" style="background:rgba(255,51,85,0.12);color:var(--shein2)">3</div>
+              <div class="fc-content">
+                <div class="fc-label">Live Validation</div>
+                <div class="fc-detail">If viral → scale to <strong style="color:var(--text)">10,000 units</strong> · If flop → kill immediately</div>
+              </div>
+            </div>
+            <div class="fc-arrow" style="color:var(--shein)">↓</div>
+            <div class="fc-step">
+              <div class="fc-num" style="background:rgba(0,232,122,0.12);color:var(--success)">✓</div>
+              <div class="fc-content">
+                <div class="fc-label" style="color:var(--success)">Near-Zero Dead Inventory</div>
+                <div class="fc-detail">Only scale winners · 5% markdown rate · 52× inventory turnover</div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="risk-tag" style="background:rgba(0,232,122,0.08);color:var(--success)">
+              ✓ Almost no overstock · Information resolves uncertainty before commitment
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ONE-LINE DIFFERENCE -->
+      <div class="killer-line">
+        <div class="kl-quote">"Forecast-driven = <em>Predict → Produce</em><br>Demand-driven = <em>Test → Learn → Scale</em>"</div>
+      </div>
+
+      <div class="killer-line" style="margin-top:0.3rem">
+        <div class="kl-quote" style="font-size:1rem">"SHEIN doesn't forecast demand — <em>it discovers demand.</em>"</div>
+      </div>
+    </div>
+
+    <!-- RIGHT: SCM Theory Implications -->
+    <div class="s3-right">
+      <div class="section-label">SCM Theory Implications</div>
+
+      <div class="theory-card fade-up" onclick="zoomCard(this)" style="animation-delay:0.05s">
+        <div class="tc-num">THEORY 01</div>
+        <div class="tc-title">Responsiveness via Information, Not Inventory</div>
+        <div class="tc-label">Traditional view:</div>
+        <div class="tc-old">More uncertainty → hold more buffer stock</div>
+        <div class="tc-label" style="margin-top:4px">SHEIN's model:</div>
+        <div class="tc-new">More uncertainty → deploy more data tracking &amp; micro-tests</div>
+      </div>
+
+      <div class="theory-card fade-up" onclick="zoomCard(this)" style="animation-delay:0.1s">
+        <div class="tc-num">THEORY 02</div>
+        <div class="tc-title">Micro-Batching Reduces Inventory Risk</div>
+        <div class="tc-label">SCM principle:</div>
+        <div class="tc-old">Inventory Risk ∝ Batch Size × Forecast Error</div>
+        <div class="tc-label" style="margin-top:4px">SHEIN's model:</div>
+        <div class="tc-new">Batch = 100–200 units → Sunk cost risk nearly eliminated</div>
+      </div>
+
+      <div class="theory-card fade-up" onclick="zoomCard(this)" style="animation-delay:0.15s">
+        <div class="tc-num">THEORY 03</div>
+        <div class="tc-title">Supplier Digital Integration Replaces Forecasting</div>
+        <div class="tc-label">Traditional:</div>
+        <div class="tc-old">Forecast → push order to supplier 6 months ahead</div>
+        <div class="tc-label" style="margin-top:4px">SHEIN's model:</div>
+        <div class="tc-new">Real-time demand signal → instant production trigger (7-day lead)</div>
+      </div>
+
+      <div class="theory-card fade-up" onclick="zoomCard(this)" style="animation-delay:0.2s">
+        <div class="tc-num">THEORY 04</div>
+        <div class="tc-title">D2C Increases Both Speed and Margin</div>
+        <div class="tc-label">D2C benefits:</div>
+        <div class="tc-new">No retailer delays · No margin sharing · Direct feedback loop · Negative C2C cycle</div>
+        <div class="tc-label" style="margin-top:4px">vs. H&amp;M multi-layer:</div>
+        <div class="tc-old">Supplier → Production Office → DC → Store → Consumer (60-day lag)</div>
+      </div>
+
+      <!-- Mini metric comparison -->
+      <div style="padding:1rem;background:var(--glass);border:1px solid var(--border);border-radius:12px;">
+        <div class="section-label" style="margin-bottom:0.6rem">Head-to-Head: Key Proof Points</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.5rem;font-size:11px;">
+          <div style="text-align:center">
+            <div style="font-family:var(--font-m);font-size:9px;color:var(--text3);margin-bottom:4px">LEAD TIME</div>
+            <div style="color:var(--shein);font-size:1.2rem;font-family:var(--font-d);font-weight:700">7</div>
+            <div style="color:var(--zara)">21</div>
+            <div style="color:var(--hm)">60 days</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-family:var(--font-m);font-size:9px;color:var(--text3);margin-bottom:4px">MARKDOWN</div>
+            <div style="color:var(--shein);font-size:1.2rem;font-family:var(--font-d);font-weight:700">5%</div>
+            <div style="color:var(--zara)">15%</div>
+            <div style="color:var(--hm)">28%</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-family:var(--font-m);font-size:9px;color:var(--text3);margin-bottom:4px">TURNOVER</div>
+            <div style="color:var(--shein);font-size:1.2rem;font-family:var(--font-d);font-weight:700">52×</div>
+            <div style="color:var(--zara)">17×</div>
+            <div style="color:var(--hm)">8×</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================
+     SLIDE 4: IMPLICATIONS + LIMITATIONS
+     ============================ -->
+<div class="slide" id="slide-4">
+  <div class="slide-header">
+    <div class="slide-tag">Slide 04 — Managerial Implications &amp; Critical Evaluation</div>
+    <h1 class="slide-title">Strategic <em>Implications</em> &amp; Limitations</h1>
+    <p class="slide-sub">Executive recommendations from the comparison · Critical vulnerabilities of the C2M model</p>
+  </div>
+  <div class="body">
+
+    <!-- LEFT: Recommendations + Conclusion -->
+    <div class="s4-left">
+      <div class="section-label">Strategic Recommendations</div>
+
+      <div class="rec-card2 fade-up" onclick="zoomCard(this)" style="animation-delay:0.05s">
+        <div class="rc2-num">01</div>
+        <div class="rc2-title">Adopt C2M Over Forecast-Based Production</div>
+        <div class="rc2-theory">Consumer-to-Manufacturer · Demand Sensing</div>
+        <div class="rc2-body">Deploy real-time consumer behaviour signals (browse, click, wishlist) directly into production triggers. Eliminate the forecast step — replace it with live validation.</div>
+        <div class="rc2-kpis">
+          <span class="rc2-kpi" style="background:rgba(0,232,122,0.1);color:var(--success)">↓ Markdown 5%</span>
+          <span class="rc2-kpi" style="background:rgba(0,232,122,0.1);color:var(--success)">↑ Sell-through 92%</span>
+        </div>
+      </div>
+
+      <div class="rec-card2 fade-up" onclick="zoomCard(this)" style="animation-delay:0.1s">
+        <div class="rc2-num">02</div>
+        <div class="rc2-title">Implement Micro-Batch LATR Model</div>
+        <div class="rc2-theory">Launch · Assess · Test · Reorder</div>
+        <div class="rc2-body">Redesign MOQ agreements for 100–200 unit test batches. Distribute risk across many small bets. Scale only proven winners — abandon losers cheaply and fast.</div>
+        <div class="rc2-kpis">
+          <span class="rc2-kpi" style="background:rgba(255,51,85,0.1);color:var(--shein2)">52× Turnover</span>
+          <span class="rc2-kpi" style="background:rgba(0,232,122,0.1);color:var(--success)">Near-zero dead stock</span>
+        </div>
+      </div>
+
+      <div class="rec-card2 fade-up" onclick="zoomCard(this)" style="animation-delay:0.15s">
+        <div class="rc2-num">03</div>
+        <div class="rc2-title">Build Vertically Integrated Digital Hub</div>
+        <div class="rc2-theory">Supplier Digital Integration · API-First</div>
+        <div class="rc2-body">Create an API-driven supplier portal for real-time order placement, design file sharing, and capacity signalling. Digital integration score → direct lead time compression.</div>
+        <div class="rc2-kpis">
+          <span class="rc2-kpi" style="background:rgba(212,168,67,0.12);color:var(--gold2)">7-day lead time</span>
+          <span class="rc2-kpi" style="background:rgba(212,168,67,0.12);color:var(--gold2)">92/100 integration</span>
+        </div>
+      </div>
+
+      <div class="rec-card2 fade-up" onclick="zoomCard(this)" style="animation-delay:0.2s">
+        <div class="rc2-num">04</div>
+        <div class="rc2-title">Target Negative Cash-to-Cash Cycle</div>
+        <div class="rc2-theory">Financial SCM · C2C Cycle Engineering</div>
+        <div class="rc2-body">Fast sell-through + D2C allows collecting customer revenue before supplier invoices are due. The supply chain becomes self-financing. Negotiate extended supplier terms while compressing order-to-cash.</div>
+        <div class="rc2-kpis">
+          <span class="rc2-kpi" style="background:rgba(255,51,85,0.1);color:var(--shein2)">−C2C cycle</span>
+          <span class="rc2-kpi" style="background:rgba(0,232,122,0.1);color:var(--success)">Self-financing SCM</span>
+        </div>
+      </div>
+
+      <!-- EXEC CONCLUSION -->
+      <div class="exec-box">
+        <p class="exec-q">"SHEIN reduces the classic responsiveness–efficiency trade-off by substituting <em>information intensity</em> for inventory intensity."</p>
+        <p class="exec-b">Traditional SCM holds responsiveness and efficiency in fundamental tension. SHEIN's C2M architecture partially escapes this by resolving demand uncertainty with data before committing capital — not by forecasting better, but by forecasting less.</p>
+      </div>
+    </div>
+
+    <!-- RIGHT: Limitations -->
+    <div class="s4-right">
+      <div class="section-label">Critical Limitations of the C2M / SHEIN Model</div>
+
+      <div class="limit-card2 fade-up" onclick="zoomCard(this)" style="animation-delay:0.05s">
+        <div class="lc2-top">
+          <div class="lc2-icon">🌱</div>
+          <div class="lc2-title">Sustainability Risk</div>
+          <div class="lc2-severity">HIGH</div>
+        </div>
+        <div class="lc2-text">Ultra-fast cycles and micro-batching at scale accelerate textile waste. EU Green Deal and extended producer responsibility regulations threaten the model's cost structure fundamentally.</div>
+      </div>
+
+      <div class="limit-card2 fade-up" onclick="zoomCard(this)" style="animation-delay:0.1s">
+        <div class="lc2-top">
+          <div class="lc2-icon">⚒️</div>
+          <div class="lc2-title">Supplier Dependency &amp; Labour Pressure</div>
+          <div class="lc2-severity">HIGH</div>
+        </div>
+        <div class="lc2-text">Micro-batching with tight windows creates a fragile ecosystem of small suppliers under extreme delivery pressure. Investigative reports cite wage and working-hour violations in SHEIN's supplier base.</div>
+      </div>
+
+      <div class="limit-card2 fade-up" onclick="zoomCard(this)" style="animation-delay:0.15s">
+        <div class="lc2-top">
+          <div class="lc2-icon">⭐</div>
+          <div class="lc2-title">Quality Inconsistency</div>
+          <div class="lc2-severity">MEDIUM</div>
+        </div>
+        <div class="lc2-text">Speed-first manufacturing across fragmented suppliers introduces variable quality. Return rates are structurally higher than traditional players — partially offsetting the cost advantages of micro-batching.</div>
+      </div>
+
+      <div class="limit-card2 fade-up" onclick="zoomCard(this)" style="animation-delay:0.2s">
+        <div class="lc2-top">
+          <div class="lc2-icon">🏛️</div>
+          <div class="lc2-title">Regulatory &amp; Tariff Exposure</div>
+          <div class="lc2-severity">HIGH</div>
+        </div>
+        <div class="lc2-text">SHEIN's D2C model exploits de minimis customs exemptions currently under active challenge in the US and EU. Tariff reform could immediately restructure the cross-border cost equation.</div>
+      </div>
+
+      <div class="limit-card2 fade-up" onclick="zoomCard(this)" style="animation-delay:0.25s">
+        <div class="lc2-top">
+          <div class="lc2-icon">📦</div>
+          <div class="lc2-title">Returns &amp; Reverse Logistics</div>
+          <div class="lc2-severity">MEDIUM</div>
+        </div>
+        <div class="lc2-text">High SKU counts and D2C delivery drive elevated return rates. Reverse logistics for micro-batch items is operationally complex and remains a structural cost underexplored in SHEIN's model.</div>
+      </div>
+
+      <div class="limit-card2 fade-up" onclick="zoomCard(this)" style="animation-delay:0.3s">
+        <div class="lc2-top">
+          <div class="lc2-icon">🤖</div>
+          <div class="lc2-title">Algorithmic Overreliance</div>
+          <div class="lc2-severity">MEDIUM</div>
+        </div>
+        <div class="lc2-text">Automated trend-chasing amplifies short-term fads into overproduction. The system optimises for clicks — not cultural durability. Long-term brand equity and editorial identity are sacrificed for algorithmic efficiency.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /slides-wrap -->
+
+<!-- CARD ZOOM OVERLAY -->
+<div id="card-zoom-overlay" onclick="closeCardZoom()">
+  <button class="czoom-close" onclick="closeCardZoom()">✕ Close</button>
+  <div id="card-zoom-inner" onclick="event.stopPropagation()"></div>
+</div>
+
+<!-- GLOSSARY PANEL -->
+<div id="glossary-panel">
+  <div id="glos-inner">
+    <div class="glos-header">
+      <div class="glos-title">SCM Glossary &amp; Metric Explainer</div>
+      <div class="glos-close" onclick="toggleGlossary()">✕</div>
+    </div>
+    <div class="glos-grid" id="glos-grid"></div>
+  </div>
+</div>
+
+<!-- STORY OVERLAY -->
+<div id="story-ovl">
+  <div class="story-modal">
+    <div class="story-close" onclick="closeStory()">✕</div>
+    <div class="story-ind" id="story-ind"></div>
+    <div class="story-t" id="story-t"></div>
+    <div class="story-b" id="story-b"></div>
+    <div class="story-btns">
+      <button class="s-btn" id="s-prev" onclick="sNav(-1)">← Prev</button>
+      <button class="s-btn prim" id="s-next" onclick="sNav(1)">Next →</button>
+      <button class="s-btn" onclick="closeStory()">Exit</button>
+    </div>
+  </div>
+</div>
+
+<!-- EXEC OVERLAY -->
+<div id="exec-ovl">
+  <div class="exec-modal">
+    <div class="story-close" onclick="closeExec()">✕</div>
+    <div class="exec-modal-title">Executive Summary</div>
+    <div id="exec-pts"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   DATA MODEL
+   ============================================================ */
+const COMPANIES = {
+  shein:{
+    name:'SHEIN', color:'#ff3355', color2:'#ff6680',
+    model:'C2M · D2C',
+    viewLabel:'SHEIN — Consumer-to-Manufacturer (C2M) Network',
+    bgAccent:'rgba(255,51,85,0.05)',
+  },
+  zara:{
+    name:'Zara', color:'#2b8fff', color2:'#66b3ff',
+    model:'Centralized DC',
+    viewLabel:'Zara — Centralized Distribution Centre Model',
+    bgAccent:'rgba(43,143,255,0.04)',
+  },
+  hm:{
+    name:'H&M', color:'#bf6fff', color2:'#d699ff',
+    model:'Forecast-Led',
+    viewLabel:'H&M — Forecast-Led Global Sourcing Network',
+    bgAccent:'rgba(191,111,255,0.04)',
+  }
+};
+
+/* Network node definitions */
+const NETWORK_DATA = {
+  shein:{
+    nodes:[
+      {id:'sup1',label:'Supplier',sub:'Guangzhou',x:0.07,y:0.22,type:'supplier'},
+      {id:'sup2',label:'Supplier',sub:'Shenzhen',x:0.07,y:0.50,type:'supplier'},
+      {id:'sup3',label:'Supplier',sub:'Dongguan',x:0.07,y:0.78,type:'supplier'},
+      {id:'dhq', label:'Digital HQ',sub:'Analytics Engine',x:0.32,y:0.50,type:'hub',big:true},
+      {id:'dloop',label:'Data Loop',sub:'C2M Signal',x:0.32,y:0.18,type:'data'},
+      {id:'rh1', label:'Fulfil Hub',sub:'Americas',x:0.60,y:0.30,type:'regional'},
+      {id:'rh2', label:'Fulfil Hub',sub:'Europe',x:0.60,y:0.70,type:'regional'},
+      {id:'con1',label:'Consumer',sub:'',x:0.87,y:0.18,type:'consumer'},
+      {id:'con2',label:'Consumer',sub:'',x:0.87,y:0.45,type:'consumer'},
+      {id:'con3',label:'Consumer',sub:'',x:0.87,y:0.72,type:'consumer'},
+    ],
+    edges:[
+      // Product flow
+      {from:'sup1',to:'dhq', type:'product'},
+      {from:'sup2',to:'dhq', type:'product'},
+      {from:'sup3',to:'dhq', type:'product'},
+      {from:'dhq', to:'rh1', type:'product'},
+      {from:'dhq', to:'rh2', type:'product'},
+      {from:'rh1', to:'con1',type:'product'},
+      {from:'rh1', to:'con2',type:'product'},
+      {from:'rh2', to:'con3',type:'product'},
+      // Info flow
+      {from:'con1',to:'dloop',type:'info'},
+      {from:'con2',to:'dloop',type:'info'},
+      {from:'con3',to:'dloop',type:'info'},
+      {from:'dloop',to:'dhq', type:'info'},
+      {from:'dhq', to:'sup1', type:'info'},
+      {from:'dhq', to:'sup2', type:'info'},
+      {from:'dhq', to:'sup3', type:'info'},
+    ]
+  },
+  zara:{
+    nodes:[
+      {id:'sup1',label:'Morocco',sub:'Near-shore',x:0.07,y:0.22,type:'supplier'},
+      {id:'sup2',label:'Portugal',sub:'Near-shore',x:0.07,y:0.50,type:'supplier'},
+      {id:'sup3',label:'Asia',sub:'Far-shore',x:0.07,y:0.78,type:'supplier'},
+      {id:'cdc', label:'Central DC',sub:'Arteixo, Spain',x:0.33,y:0.50,type:'hub',big:true},
+      {id:'rdc1',label:'Regional DC',sub:'Americas',x:0.57,y:0.30,type:'regional'},
+      {id:'rdc2',label:'Regional DC',sub:'Asia-Pac',x:0.57,y:0.70,type:'regional'},
+      {id:'st1', label:'Flagship',sub:'Store',x:0.76,y:0.18,type:'store'},
+      {id:'st2', label:'Store',sub:'',x:0.76,y:0.42,type:'store'},
+      {id:'st3', label:'Store',sub:'',x:0.76,y:0.66,type:'store'},
+      {id:'st4', label:'Online',sub:'',x:0.76,y:0.86,type:'store'},
+      {id:'con1',label:'Consumer',sub:'',x:0.93,y:0.30,type:'consumer'},
+      {id:'con2',label:'Consumer',sub:'',x:0.93,y:0.67,type:'consumer'},
+    ],
+    edges:[
+      {from:'sup1',to:'cdc',type:'product'},
+      {from:'sup2',to:'cdc',type:'product'},
+      {from:'sup3',to:'cdc',type:'product'},
+      {from:'cdc',to:'rdc1',type:'product'},
+      {from:'cdc',to:'rdc2',type:'product'},
+      {from:'rdc1',to:'st1',type:'product'},
+      {from:'rdc1',to:'st2',type:'product'},
+      {from:'rdc2',to:'st3',type:'product'},
+      {from:'rdc2',to:'st4',type:'product'},
+      {from:'st1',to:'con1',type:'product'},
+      {from:'st2',to:'con1',type:'product'},
+      {from:'st3',to:'con2',type:'product'},
+      {from:'st4',to:'con2',type:'product'},
+      // Info (weekly store feedback)
+      {from:'con1',to:'st1',type:'info'},
+      {from:'st2',to:'cdc',type:'info'},
+      {from:'cdc',to:'sup1',type:'info'},
+    ]
+  },
+  hm:{
+    nodes:[
+      {id:'sup1',label:'Bangladesh',sub:'Largest',x:0.06,y:0.18,type:'supplier'},
+      {id:'sup2',label:'China',sub:'',x:0.06,y:0.38,type:'supplier'},
+      {id:'sup3',label:'Turkey',sub:'',x:0.06,y:0.58,type:'supplier'},
+      {id:'sup4',label:'Vietnam',sub:'',x:0.06,y:0.78,type:'supplier'},
+      {id:'po1', label:'Prod. Office',sub:'Asia',x:0.26,y:0.35,type:'production'},
+      {id:'po2', label:'Prod. Office',sub:'MENA',x:0.26,y:0.65,type:'production'},
+      {id:'dc1', label:'DC Europe',sub:'',x:0.48,y:0.25,type:'hub'},
+      {id:'dc2', label:'DC Americas',sub:'',x:0.48,y:0.50,type:'hub'},
+      {id:'dc3', label:'DC Asia',sub:'',x:0.48,y:0.75,type:'hub'},
+      {id:'st1', label:'Stores',sub:'EU',x:0.70,y:0.25,type:'store'},
+      {id:'st2', label:'Stores',sub:'Americas',x:0.70,y:0.50,type:'store'},
+      {id:'st3', label:'Online',sub:'',x:0.70,y:0.75,type:'store'},
+      {id:'con1',label:'Consumer',sub:'',x:0.90,y:0.38,type:'consumer'},
+      {id:'con2',label:'Consumer',sub:'',x:0.90,y:0.65,type:'consumer'},
+    ],
+    edges:[
+      {from:'sup1',to:'po1',type:'product'},
+      {from:'sup2',to:'po1',type:'product'},
+      {from:'sup3',to:'po2',type:'product'},
+      {from:'sup4',to:'po2',type:'product'},
+      {from:'po1',to:'dc1',type:'product'},
+      {from:'po1',to:'dc2',type:'product'},
+      {from:'po2',to:'dc2',type:'product'},
+      {from:'po2',to:'dc3',type:'product'},
+      {from:'dc1',to:'st1',type:'product'},
+      {from:'dc2',to:'st2',type:'product'},
+      {from:'dc3',to:'st3',type:'product'},
+      {from:'st1',to:'con1',type:'product'},
+      {from:'st2',to:'con1',type:'product'},
+      {from:'st3',to:'con2',type:'product'},
+      // Info (minimal - forecast-driven, limited real-time)
+      {from:'con1',to:'st1',type:'info'},
+    ]
+  }
+};
+
+/* SLIDERS */
+const SLIDERS = [
+  {key:'demandVol',    label:'Demand Volatility',        val:50},
+  {key:'forecastAcc', label:'Forecast Accuracy',         val:60},
+  {key:'batchSize',   label:'Batch Size Commitment',     val:50},
+  {key:'supplierInt', label:'Supplier Integration',      val:65},
+  {key:'dtcIntensity',label:'D2C Intensity',             val:60},
+  {key:'reorderSpeed',label:'Reorder Speed',             val:70},
+  {key:'markdownSens',label:'Markdown Sensitivity',      val:45},
+  {key:'dataIntensity',label:'Information Intensity',    val:65},
+];
+
+/* BASE RADAR DATA */
+const BASE_RADAR = {
+  labels:['Responsiveness','Data Integration','Supply Agility','Batch Flexibility','Margin Capture','Markdown Resilience','Forecast Independence','Inventory Mgmt'],
+  shein: [94,91,87,96,82,90,88,92],
+  zara:  [80,72,74,65,77,74,68,75],
+  hm:    [48,44,49,37,65,47,40,42],
+};
+
+const BASE_BAR = {
+  labels:['Lead Time\n(days)','Inv. Turnover\n(×/yr)','Sell-Through\n(%)','Markdown\nRate (%)','Replen.\nSpeed (days)','Gross Margin\n(%)'],
+  shein: [7,52,92,5,3,41],
+  zara:  [21,17,80,15,14,56],
+  hm:    [60,8,65,28,45,52],
+  higherBetter:[false,true,true,false,false,true],
+};
+
+/* STATE */
+const ST = {
+  company:'shein',
+  showInfo:true,
+  showProd:true,
+  sliders:{},
+  lastChangedSlider:null,
+};
+SLIDERS.forEach(s=>ST.sliders[s.key]=s.val);
+
+/* ============================================================
+   BACKGROUND PARTICLES
+   ============================================================ */
+(function(){
+  const canvas=document.getElementById('bg-particles');
+  const ctx=canvas.getContext('2d');
+  let W,H,pts=[];
+  function resize(){
+    W=canvas.width=window.innerWidth;
+    H=canvas.height=window.innerHeight;
+  }
+  function init(){
+    resize();
+    pts=[];
+    for(let i=0;i<60;i++){
+      pts.push({
+        x:Math.random()*W,y:Math.random()*H,
+        vx:(Math.random()-0.5)*0.15,vy:(Math.random()-0.5)*0.15,
+        r:Math.random()*1.5+0.5,
+        o:Math.random()*0.25+0.05,
+      });
+    }
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    pts.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0)p.x=W;if(p.x>W)p.x=0;
+      if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(212,168,67,${p.o})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize',init);
+  init();draw();
+})();
+
+/* ============================================================
+   SLIDE NAVIGATION
+   ============================================================ */
+let currentSlide=0;
+const SLIDE_IDS=['slide-1','slide-2','slide-3','slide-4'];
+const SLIDE_GRADS=[
+  'radial-gradient(ellipse 800px 500px at 15% 25%, rgba(212,168,67,0.08) 0%,transparent 60%), radial-gradient(ellipse 600px 400px at 80% 75%, rgba(255,51,85,0.05) 0%,transparent 60%)',
+  'radial-gradient(ellipse 800px 500px at 80% 20%, rgba(43,143,255,0.07) 0%,transparent 60%), radial-gradient(ellipse 600px 400px at 20% 80%, rgba(212,168,67,0.05) 0%,transparent 60%)',
+  'radial-gradient(ellipse 900px 600px at 50% 50%, rgba(255,51,85,0.06) 0%,transparent 60%), radial-gradient(ellipse 600px 400px at 10% 10%, rgba(212,168,67,0.05) 0%,transparent 60%)',
+  'radial-gradient(ellipse 800px 500px at 20% 50%, rgba(212,168,67,0.06) 0%,transparent 60%), radial-gradient(ellipse 600px 400px at 80% 20%, rgba(255,140,66,0.05) 0%,transparent 60%)',
+];
+
+function goSlide(n){
+  const slides=document.querySelectorAll('.slide');
+  const tabs=document.querySelectorAll('.nav-slide-btn');
+  const dots=document.querySelectorAll('.prog-dot');
+
+  slides.forEach(s=>s.classList.remove('active'));
+  slides[n].classList.add('active');
+
+  tabs.forEach((t,i)=>t.classList.toggle('active',i===n));
+  dots.forEach((d,i)=>d.classList.toggle('active',i===n));
+  document.getElementById('bg-layer').style.background=SLIDE_GRADS[n];
+  currentSlide=n;
+
+  if(n===1){ 
+    setTimeout(()=>{ updateCharts(); renderS2ScoreCards(); if(radarChart)radarChart.resize(); if(barChart)barChart.resize(); }, 50);
+  }
+}
+// Init bg
+document.getElementById('bg-layer').style.background=SLIDE_GRADS[0];
+
+/* ============================================================
+   COMPANY SELECTOR
+   ============================================================ */
+function selectCompany(key){
+  ST.company=key;
+  ['shein','zara','hm','all'].forEach(k=>{
+    const btn=document.getElementById(`csbtn-${k}`);
+    if(!btn)return;
+    btn.className='cs-btn';
+    if(k===key) btn.classList.add(`active-${k==='all'?'all':k}`);
+  });
+  document.getElementById('csbtn-all').classList.toggle('active-all', key==='all');
+  document.getElementById('network-view-label').textContent=
+    key==='all'?'All Companies — Side by Side':COMPANIES[key].viewLabel;
+  renderInsight();
+}
+
+/* ============================================================
+   FLOW TOGGLES
+   ============================================================ */
+function toggleFlow(type){
+  if(type==='info') ST.showInfo=!ST.showInfo;
+  else ST.showProd=!ST.showProd;
+  const el=document.getElementById(`ftog-${type}`);
+  el.classList.toggle('active',type==='info'?ST.showInfo:ST.showProd);
+  el.style.opacity=(type==='info'?ST.showInfo:ST.showProd)?'1':'0.35';
+}
+
+/* ============================================================
+   SLIDERS
+   ============================================================ */
+function initSliders(){
+  const list=document.getElementById('s2-slider-list');
+  if(!list) return;
+  list.innerHTML='';
+  SLIDERS.forEach(s=>{
+    const d=document.createElement('div');
+    d.className='s2-sl-item';
+    d.innerHTML=`
+      <div class="s2-sl-head">
+        <div class="s2-sl-lbl">${s.label}</div>
+        <div class="s2-sl-val" id="sv-${s.key}">${s.val}</div>
+      </div>
+      <input type="range" min="0" max="100" value="${s.val}" id="sl-${s.key}">
+    `;
+    list.appendChild(d);
+    d.querySelector('input').addEventListener('input',e=>{
+      ST.sliders[s.key]=parseInt(e.target.value);
+      document.getElementById(`sv-${s.key}`).textContent=e.target.value;
+      ST.lastChangedSlider=s.key;
+      onSliderChange(s.key);
+    });
+  });
+}
+
+const REAL_WORLD_DEFAULTS={
+  demandVol:55, forecastAcc:55, batchSize:45,
+  supplierInt:70, dtcIntensity:65, reorderSpeed:72,
+  markdownSens:50, dataIntensity:68,
+};
+
+function resetToRealWorld(){
+  SLIDERS.forEach(s=>{
+    const rw=REAL_WORLD_DEFAULTS[s.key]??s.val;
+    ST.sliders[s.key]=rw;
+    const sl=document.getElementById(`sl-${s.key}`);
+    const sv=document.getElementById(`sv-${s.key}`);
+    if(sl) sl.value=rw;
+    if(sv) sv.textContent=rw;
+  });
+  ST.lastChangedSlider=null;
+  updateCharts();
+  renderS2ScoreCards();
+  const ib=document.getElementById('s2-ib-text');
+  if(ib) ib.innerHTML='<strong>Real-world scenario restored.</strong> Values reflect actual public SCM benchmark patterns for SHEIN, Zara, and H&M.';
+}
+
+function onSliderChange(key){
+  updateCharts();
+  renderS2ScoreCards();
+  updateChangeText(key);
+}
+
+function updateChangeText(key){
+  const v=ST.sliders[key];
+  const msgs={
+    demandVol: v>65
+      ? `<strong>High volatility (${v})</strong> — SHEIN's C2M loop absorbs shocks. H&M forced into costly overproduction.`
+      : v<35
+      ? `<strong>Low volatility (${v})</strong> — H&M's scale efficiency narrows the gap with SHEIN.`
+      : `<strong>Moderate volatility (${v})</strong> — Zara's hybrid model holds as viable middle ground.`,
+    forecastAcc: v>65
+      ? `<strong>High forecast accuracy (${v})</strong> — Benefits H&M. SHEIN's C2M advantage slightly narrows.`
+      : v<35
+      ? `<strong>Poor forecast accuracy (${v})</strong> — Devastating for H&M. SHEIN is immune — never forecasts at scale.`
+      : `<strong>Moderate accuracy (${v})</strong> — Zara's store-feedback loop partially compensates for forecast error.`,
+    batchSize: v>65
+      ? `<strong>Large batches (${v})</strong> — Inventory risk rises. H&M most exposed; SHEIN's micro-discipline limits sunk cost.`
+      : `<strong>Small batches (${v})</strong> — LATR model shines. Risk drops proportionally with batch reduction.`,
+    supplierInt: v>65
+      ? `<strong>High integration (${v})</strong> — SHEIN's digitally-linked suppliers respond in hours, not weeks.`
+      : `<strong>Low integration (${v})</strong> — Pushes all players toward forecasting. H&M's 60-day lag worsens.`,
+    dtcIntensity: v>65
+      ? `<strong>Strong D2C (${v})</strong> — SHEIN captures full margin; eliminates retail layer delays.`
+      : `<strong>Low D2C (${v})</strong> — Physical retail brands Zara/H&M recover brand-discovery advantage.`,
+    reorderSpeed: v>65
+      ? `<strong>Fast reorder (${v})</strong> — LATR winners restocked in 3 days, capitalising on demand momentum.`
+      : `<strong>Slow reorder (${v})</strong> — Demand windows close before scale-up lands. LATR advantage weakens.`,
+    markdownSens: v>65
+      ? `<strong>High markdown sensitivity (${v})</strong> — H&M's 28% rate becomes catastrophic to margins.`
+      : `<strong>Low sensitivity (${v})</strong> — SHEIN's low-markdown advantage partially levelled.`,
+    dataIntensity: v>65
+      ? `<strong>High information intensity (${v})</strong> — SHEIN's core advantage: data replaces inventory buffers entirely.`
+      : `<strong>Low data intensity (${v})</strong> — Supply chain reverts to safety stock logic; H&M's scale matters more.`,
+  };
+  const msg=msgs[key]||`Slider adjusted to ${v}. Charts updated.`;
+  const ib=document.getElementById('s2-ib-text');
+  if(ib) ib.innerHTML=msg;
+  // Also update network insight if visible
+  const si=document.getElementById('slider-insight');
+  if(si) si.innerHTML=`<span class="si-icon">📊</span><span class="si-text">${msg}</span>`;
+}
+
+function getSliderLabel(key){
+  const s=SLIDERS.find(x=>x.key===key);
+  return s?s.label:key;
+}
+
+/* ============================================================
+   ZOOM SYSTEM
+   ============================================================ */
+let zoomRadarChart=null, zoomBarChart=null;
+
+function openZoom(type){
+  document.getElementById('zoom-overlay').classList.add('active');
+  const radarCanvas=document.getElementById('zoom-radar-chart');
+  const barCanvas=document.getElementById('zoom-bar-chart');
+  radarCanvas.classList.remove('active');
+  barCanvas.classList.remove('active');
+
+  if(type==='radar'){
+    document.getElementById('zoom-title').textContent='Strategic Capability Radar — Full Analysis';
+    radarCanvas.classList.add('active');
+    if(zoomRadarChart){ zoomRadarChart.destroy(); zoomRadarChart=null; }
+    setTimeout(()=>{
+      zoomRadarChart=new Chart(radarCanvas.getContext('2d'),{
+        type:'radar',
+        data:{labels:BASE_RADAR.labels,datasets:getRadarDatasets()},
+        options:{
+          responsive:true,maintainAspectRatio:false,
+          animation:{duration:400},
+          plugins:{
+            legend:{position:'bottom',labels:{padding:20,boxWidth:12,font:{size:13,family:"'JetBrains Mono',monospace"},color:'#8a93aa'}},
+            tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${c.raw}`}}
+          },
+          scales:{r:{
+            min:0,max:100,
+            ticks:{stepSize:25,color:'#4a5268',font:{size:11},backdropColor:'transparent'},
+            grid:{color:'rgba(255,255,255,0.07)'},
+            angleLines:{color:'rgba(255,255,255,0.07)'},
+            pointLabels:{color:'#8a93aa',font:{size:12,family:"'JetBrains Mono',monospace"}}
+          }}
+        }
+      });
+    },50);
+  } else {
+    document.getElementById('zoom-title').textContent='SCM Performance Metrics — Benchmark Comparison';
+    barCanvas.classList.add('active');
+    if(zoomBarChart){ zoomBarChart.destroy(); zoomBarChart=null; }
+    setTimeout(()=>{
+      zoomBarChart=new Chart(barCanvas.getContext('2d'),{
+        type:'bar',
+        data:getBarData(),
+        options:{
+          responsive:true,maintainAspectRatio:false,
+          animation:{duration:400},
+          plugins:{
+            legend:{position:'bottom',labels:{padding:20,boxWidth:12,font:{size:13,family:"'JetBrains Mono',monospace"},color:'#8a93aa'}},
+            tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${c.raw}`}}
+          },
+          scales:{
+            x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{font:{size:11},maxRotation:0,color:'#8a93aa'}},
+            y:{grid:{color:'rgba(255,255,255,0.06)'},ticks:{font:{size:11},color:'#8a93aa'}}
+          }
+        }
+      });
+    },50);
+  }
+}
+
+function closeZoom(){
+  document.getElementById('zoom-overlay').classList.remove('active');
+  if(zoomRadarChart){zoomRadarChart.destroy();zoomRadarChart=null;}
+  if(zoomBarChart){zoomBarChart.destroy();zoomBarChart=null;}
+}
+
+function zoomCard(el){
+  const inner=document.getElementById('card-zoom-inner');
+  const clone=el.cloneNode(true);
+  clone.removeAttribute('onclick');
+  clone.style.cssText='cursor:default;transform:none;font-size:1.12em;line-height:1.75;padding:2rem;border-radius:16px;';
+  // Scale up text inside
+  clone.querySelectorAll('.fc-label,.tc-title,.rc2-title,.lc2-title').forEach(e=>e.style.fontSize='1.1em');
+  clone.querySelectorAll('.fc-detail,.tc-old,.tc-new,.rc2-body,.lc2-text').forEach(e=>e.style.fontSize='1.05em');
+  inner.innerHTML='';
+  inner.appendChild(clone);
+  document.getElementById('card-zoom-overlay').classList.add('active');
+}
+
+function closeCardZoom(){
+  document.getElementById('card-zoom-overlay').classList.remove('active');
+}
+
+/* ============================================================
+   SCENARIO MULTIPLIERS
+   ============================================================ */
+function getMult(){
+  const s=ST.sliders;
+  const dv=s.demandVol/100;
+  const fa=s.forecastAcc/100;
+  const di=s.supplierInt/100;
+  const dtc=s.dtcIntensity/100;
+  const bs=s.batchSize/100;
+  const rs=s.reorderSpeed/100;
+  const ms=s.markdownSens/100;
+  const inf=s.dataIntensity/100;
+  return{
+    shein:[
+      0.82+dv*0.18+inf*0.06,   // responsiveness
+      0.82+di*0.18+inf*0.1,    // data integration
+      0.82+rs*0.18,             // supply agility
+      0.82+(1-bs)*0.18,         // batch flex
+      0.82+dtc*0.18,            // margin capture
+      0.82+(1-ms)*0.18,         // markdown res
+      0.82+(1-fa)*0.18,         // forecast independence
+      0.82+(1-bs)*0.12+inf*0.1, // inventory mgmt
+    ],
+    zara:[
+      0.80+(1-dv)*0.12+fa*0.06,
+      0.78+di*0.14+inf*0.06,
+      0.80+rs*0.12,
+      0.83,
+      0.82+dtc*0.1,
+      0.80+(1-ms)*0.12,
+      0.78+fa*0.1,
+      0.80+fa*0.08+(1-bs)*0.08,
+    ],
+    hm:[
+      0.74+(1-dv)*0.18+fa*0.08,
+      0.72+di*0.1+inf*0.04,
+      0.74+(1-dv)*0.1+rs*0.08,
+      0.75+(1-bs)*0.06,
+      0.78+dtc*0.08,
+      0.73+fa*0.12+(1-ms)*0.06,
+      0.76+fa*0.16,
+      0.72+fa*0.14+(1-bs)*0.06,
+    ],
+  };
+}
+
+/* ============================================================
+   CHARTS
+   ============================================================ */
+let radarChart, barChart;
+
+function initCharts(){
+  Chart.defaults.color='#8a93aa';
+  Chart.defaults.font.family="'JetBrains Mono', monospace";
+  Chart.defaults.font.size=9.5;
+
+  const rCtx=document.getElementById('radar-chart').getContext('2d');
+  radarChart=new Chart(rCtx,{
+    type:'radar',
+    data:{labels:BASE_RADAR.labels,datasets:getRadarDatasets()},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      animation:{duration:700,easing:'easeInOutCubic'},
+      plugins:{
+        legend:{position:'bottom',labels:{padding:12,boxWidth:10,font:{size:9.5}}},
+        tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${c.raw}`}}
+      },
+      scales:{r:{
+        min:0,max:100,
+        ticks:{stepSize:25,color:'#4a5268',font:{size:8.5},backdropColor:'transparent'},
+        grid:{color:'rgba(255,255,255,0.06)'},
+        angleLines:{color:'rgba(255,255,255,0.06)'},
+        pointLabels:{color:'#8a93aa',font:{size:9}}
+      }}
+    }
+  });
+
+  const bCtx=document.getElementById('bar-chart').getContext('2d');
+  barChart=new Chart(bCtx,{
+    type:'bar',
+    data:getBarData(),
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      animation:{duration:700,easing:'easeInOutCubic'},
+      plugins:{
+        legend:{position:'bottom',labels:{padding:12,boxWidth:10,font:{size:9.5}}},
+        tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${c.raw}`}}
+      },
+      scales:{
+        x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{font:{size:8.5},maxRotation:0}},
+        y:{grid:{color:'rgba(255,255,255,0.05)'},ticks:{font:{size:8.5}}}
+      }
+    }
+  });
+}
+
+function getRadarDatasets(){
+  const m=getMult();
+  return[
+    {
+      label:'SHEIN',
+      data:BASE_RADAR.shein.map((v,i)=>Math.min(100,Math.round(v*m.shein[i]))),
+      borderColor:'#ff3355',backgroundColor:'rgba(255,51,85,0.12)',
+      borderWidth:2,pointBackgroundColor:'#ff3355',pointRadius:4,pointHoverRadius:6,
+    },
+    {
+      label:'Zara',
+      data:BASE_RADAR.zara.map((v,i)=>Math.min(100,Math.round(v*m.zara[i]))),
+      borderColor:'#2b8fff',backgroundColor:'rgba(43,143,255,0.1)',
+      borderWidth:2,pointBackgroundColor:'#2b8fff',pointRadius:4,pointHoverRadius:6,
+    },
+    {
+      label:'H&M',
+      data:BASE_RADAR.hm.map((v,i)=>Math.min(100,Math.round(v*m.hm[i]))),
+      borderColor:'#bf6fff',backgroundColor:'rgba(191,111,255,0.1)',
+      borderWidth:2,pointBackgroundColor:'#bf6fff',pointRadius:4,pointHoverRadius:6,
+    },
+  ];
+}
+
+function getBarData(){
+  const m=getMult();
+  const adj=(base,mult)=>Math.round(base*mult*10)/10;
+  return{
+    labels:BASE_BAR.labels,
+    datasets:[
+      {
+        label:'SHEIN',
+        data:BASE_BAR.shein.map((v,i)=>adj(v, m.shein[i%m.shein.length]||1)),
+        backgroundColor:'rgba(255,51,85,0.7)',borderColor:'#ff3355',borderWidth:1,borderRadius:4,
+      },
+      {
+        label:'Zara',
+        data:BASE_BAR.zara.map((v,i)=>adj(v, m.zara[i%m.zara.length]||1)),
+        backgroundColor:'rgba(43,143,255,0.7)',borderColor:'#2b8fff',borderWidth:1,borderRadius:4,
+      },
+      {
+        label:'H&M',
+        data:BASE_BAR.hm.map((v,i)=>adj(v, m.hm[i%m.hm.length]||1)),
+        backgroundColor:'rgba(191,111,255,0.7)',borderColor:'#bf6fff',borderWidth:1,borderRadius:4,
+      },
+    ]
+  };
+}
+
+function updateCharts(){
+  if(!radarChart||!barChart)return;
+  radarChart.data.datasets=getRadarDatasets();
+  radarChart.update();
+  barChart.data=getBarData();
+  barChart.update();
+}
+
+/* ============================================================
+   S2 SCORE CARDS
+   ============================================================ */
+function renderS2ScoreCards(){
+  const m=getMult();
+  const configs=[
+    {key:'shein',id:'spb-shein',pillId:'sp-shein',color:'#ff3355'},
+    {key:'zara', id:'spb-zara', pillId:'sp-zara', color:'#2b8fff'},
+    {key:'hm',   id:'spb-hm',  pillId:'sp-hm',   color:'#bf6fff'},
+  ];
+  const metrics=['Responsiveness','Data Integ.','Margin','Inv. Mgmt'];
+  const baseIdx=[0,1,4,7];
+
+  configs.forEach(({key,id,pillId,color})=>{
+    const el=document.getElementById(id);
+    if(!el) return;
+    const scores=baseIdx.map((bi)=>Math.min(100,Math.round(BASE_RADAR[key][bi]*m[key][bi])));
+    el.innerHTML=metrics.map((lbl,i)=>`
+      <div class="sp-bar-row">
+        <div class="sp-bar-lbl">${lbl}</div>
+        <div class="sp-bar-wrap"><div class="sp-bar-fill" style="width:${scores[i]}%;background:${color}"></div></div>
+        <div class="sp-bar-val">${scores[i]}</div>
+      </div>`).join('');
+    // Pulse the pill border on update
+    const pill=document.getElementById(pillId);
+    if(pill){
+      pill.style.borderColor=color+'66';
+      setTimeout(()=>{ pill.style.borderColor=''; },600);
+    }
+  });
+}
+
+/* ============================================================
+   NETWORK CANVAS — RENDERER
+   ============================================================ */
+let netAnimId=null;
+const netParticles=[];
+
+function getNodeRadius(node, W, H){
+  return node.big? Math.min(W,H)*0.055 : Math.min(W,H)*0.038;
+}
+
+const NODE_ICONS={
+  supplier:'▪',hub:'◉',data:'⬡',regional:'◈',consumer:'●',store:'▲',production:'◆'
+};
+const NODE_COLORS={
+  supplier:'#d4a843',
+  hub:'#eef0f6',
+  data:'#00e5ff',
+  regional:'#8a93aa',
+  consumer:'#00e87a',
+  store:'#6b7280',
+  production:'#bf6fff',
+};
+const NODE_BG={
+  supplier:'rgba(212,168,67,0.12)',
+  hub:'rgba(238,240,246,0.1)',
+  data:'rgba(0,229,255,0.1)',
+  regional:'rgba(138,147,170,0.1)',
+  consumer:'rgba(0,232,122,0.1)',
+  store:'rgba(107,114,128,0.1)',
+  production:'rgba(191,111,255,0.1)',
+};
+
+function startNetworkAnim(){
+  if(netAnimId) cancelAnimationFrame(netAnimId);
+  function loop(){
+    drawNetworkFrame();
+    netAnimId=requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+function drawNetworkFrame(){
+  const canvas=document.getElementById('network-canvas');
+  const wrap=document.getElementById('network-canvas-wrap');
+  const W=wrap.clientWidth||800;
+  const H=wrap.clientHeight||400;
+  if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;}
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,W,H);
+
+  const key=ST.company;
+  if(key==='all'){
+    const keys=['shein','zara','hm'];
+    const sliceH=Math.floor(H/3);
+    keys.forEach((k,i)=>drawSingleNet(ctx,W,sliceH,k,i*sliceH));
+  } else {
+    drawSingleNet(ctx,W,H,key,0);
+  }
+}
+
+function drawSingleNet(ctx,W,H,key,yOff){
+  const nd=NETWORK_DATA[key];
+  const comp=COMPANIES[key];
+  const t=Date.now()/1000;
+  const allNodes=nd.nodes;
+  const allEdges=nd.edges;
+
+  // Helper
+  const pos=(n)=>({x:n.x*W, y:yOff+n.y*H});
+
+  // Company label (background ghost text)
+  ctx.save();
+  ctx.font=`700 ${H*0.22}px 'Playfair Display', serif`;
+  ctx.fillStyle=`${comp.color}08`;
+  ctx.textBaseline='bottom';
+  ctx.fillText(comp.name, 10, yOff+H-6);
+  ctx.restore();
+
+  // Draw edges
+  allEdges.forEach((e,ei)=>{
+    const isInfo=e.type==='info';
+    const isProd=e.type==='product';
+    if(isInfo&&!ST.showInfo) return;
+    if(isProd&&!ST.showProd) return;
+
+    const fn=allNodes.find(n=>n.id===e.from);
+    const tn=allNodes.find(n=>n.id===e.to);
+    if(!fn||!tn) return;
+    const fp=pos(fn),tp=pos(tn);
+
+    ctx.save();
+    const color=isInfo?'#00e5ff':'#ffa040';
+    const alpha=isInfo?0.5:0.4;
+
+    if(isInfo){
+      ctx.setLineDash([5,5]);
+      ctx.lineWidth=1.2;
+      ctx.strokeStyle=`rgba(0,229,255,${alpha})`;
+    } else {
+      ctx.setLineDash([]);
+      ctx.lineWidth=1.8;
+      ctx.strokeStyle=`rgba(255,160,64,${alpha})`;
+    }
+
+    // Curved for feedback
+    ctx.beginPath();
+    const cx=(fp.x+tp.x)/2, cy=(fp.y+tp.y)/2-(H*0.08*(isInfo?1.2:0));
+    ctx.moveTo(fp.x,fp.y);
+    if(isInfo && e.from.startsWith('con')){
+      ctx.quadraticCurveTo(cx,cy,tp.x,tp.y);
+    } else {
+      ctx.lineTo(tp.x,tp.y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Animated particle on this edge
+    const phaseOffset=ei*0.37+key.charCodeAt(0)*0.1;
+    const prog=((t*0.4+phaseOffset)%1);
+    let px,py;
+    if(isInfo && e.from.startsWith('con')){
+      const t0=prog;
+      px=fp.x*(1-t0)*(1-t0)+cx*2*t0*(1-t0)+tp.x*t0*t0;
+      py=fp.y*(1-t0)*(1-t0)+cy*2*t0*(1-t0)+tp.y*t0*t0;
+    } else {
+      px=fp.x+(tp.x-fp.x)*prog;
+      py=fp.y+(tp.y-fp.y)*prog;
+    }
+
+    ctx.beginPath();
+    ctx.arc(px,py, isInfo?3.5:2.5,0,Math.PI*2);
+    ctx.fillStyle=isInfo?'#00e5ff':'#ffa040';
+    ctx.shadowColor=isInfo?'#00e5ff':'#ffa040';
+    ctx.shadowBlur=10;
+    ctx.fill();
+    ctx.shadowBlur=0;
+    ctx.restore();
+  });
+
+  // Draw nodes
+  allNodes.forEach(n=>{
+    const p=pos(n);
+    const col=NODE_COLORS[n.type]||'#fff';
+    const bg=NODE_BG[n.type]||'rgba(255,255,255,0.06)';
+    const r=getNodeRadius(n,W,H);
+    const pulseR=r*(1+0.08*Math.sin(t*2.5+n.x*10));
+
+    ctx.save();
+
+    // Outer glow
+    const grad=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,pulseR*2.2);
+    grad.addColorStop(0,col+'20');
+    grad.addColorStop(1,'transparent');
+    ctx.beginPath();ctx.arc(p.x,p.y,pulseR*2.2,0,Math.PI*2);
+    ctx.fillStyle=grad;ctx.fill();
+
+    // Main circle
+    ctx.beginPath();ctx.arc(p.x,p.y,pulseR,0,Math.PI*2);
+    ctx.fillStyle='rgba(11,15,26,0.92)';
+    ctx.strokeStyle=col;
+    ctx.lineWidth=n.big?2:1.5;
+    ctx.shadowColor=col;ctx.shadowBlur=n.big?16:8;
+    ctx.fill();ctx.stroke();
+    ctx.shadowBlur=0;
+
+    // Inner icon
+    const iconSize=pulseR*0.7;
+    ctx.font=`${iconSize}px sans-serif`;
+    ctx.fillStyle=col;
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(NODE_ICONS[n.type]||'●',p.x,p.y);
+
+    // Label below
+    const lFontSize=Math.max(8,Math.min(11,H*0.028));
+    ctx.font=`600 ${lFontSize}px 'Syne', sans-serif`;
+    ctx.fillStyle=col;ctx.shadowBlur=0;
+    ctx.textBaseline='top';
+    ctx.fillText(n.label, p.x, p.y+pulseR+3);
+    if(n.sub){
+      ctx.font=`400 ${lFontSize*0.85}px 'JetBrains Mono', monospace`;
+      ctx.fillStyle=col+'88';
+      ctx.fillText(n.sub,p.x,p.y+pulseR+3+lFontSize+1);
+    }
+
+    ctx.restore();
+  });
+}
+
+/* ============================================================
+   INSIGHT TEXT (Slide 1 bottom)
+   ============================================================ */
+function renderInsight(){
+  if(ST.lastChangedSlider) return; // already handled by updateChangeText
+  const key=ST.company;
+  let msg='';
+  if(key==='shein') msg='<strong>SHEIN</strong> — C2M architecture with direct data loops from consumer to manufacturer. Watch information flow (cyan) pulse back from consumers through the Digital HQ to suppliers in real time.';
+  else if(key==='zara') msg='<strong>Zara</strong> — Centralized DC model. Weekly store feedback (limited info flow) drives replenishment from the Spain DC. Stronger product flow; weaker data loop than SHEIN.';
+  else if(key==='hm') msg='<strong>H&M</strong> — Forecast-led sourcing across Bangladesh, China, Turkey, Vietnam. Minimal real-time information flow. Long product chains with 60-day lead times and high markdown exposure.';
+  else msg='Comparing all three networks. Note the density of information flow (cyan) in SHEIN vs the product-heavy, data-sparse H&M network.';
+  document.getElementById('slider-insight').innerHTML=`<span class="si-icon">💡</span><span class="si-text">${msg}</span>`;
+  ST.lastChangedSlider=null;
+}
+
+/* ============================================================
+   GLOSSARY
+   ============================================================ */
+const GTERMS=[
+  {name:'Lead Time',def:'Days from order to consumer. SHEIN: 7 · Zara: 21 · H&M: 60'},
+  {name:'Inventory Turnover',def:'Times inventory sold/replaced per year. Higher = more efficient. SHEIN: 52× · H&M: 8×'},
+  {name:'Sell-Through Rate',def:'% of stock sold at full price. SHEIN: 92% · H&M: 65%'},
+  {name:'Markdown Rate',def:'% revenue lost to price cuts on unsold stock. SHEIN: 5% · H&M: 28%'},
+  {name:'C2M',def:'Consumer-to-Manufacturer. Consumer signals trigger production — not forecasts.'},
+  {name:'LATR',def:'Launch → Assess → Test → Reorder. SHEIN\'s micro-batch validation model.'},
+  {name:'D2C',def:'Direct-to-Consumer. No retail intermediary — preserves margin and speeds feedback.'},
+  {name:'C2C Cycle',def:'Cash-to-Cash. Days between paying suppliers and receiving payment. Negative = financing advantage.'},
+  {name:'Batch-Size Flexibility',def:'Ability to produce small quantities. SHEIN: 100–200 units. Traditional: 5,000+ units.'},
+  {name:'Supplier Integration',def:'Digital connectivity level. Higher = faster coordination, shorter lead times.'},
+  {name:'Forecast Dependence',def:'How much production relies on predictions vs observed signals. High = more inventory risk.'},
+  {name:'Info Intensity',def:'Using data systems instead of inventory buffers to absorb demand uncertainty.'},
+  {name:'Responsiveness',def:'Speed and flexibility to adapt supply chain to demand changes.'},
+  {name:'Efficiency',def:'Minimising cost per unit. Zara/H&M retain scale efficiencies that SHEIN trades for agility.'},
+  {name:'De Minimis',def:'Customs exemption for low-value shipments. SHEIN\'s cross-border model currently exploits this — under regulatory threat.'},
+  {name:'Gross Margin',def:'Revenue minus COGS before operating expenses. D2C increases this by cutting retail layer.'},
+];
+
+function initGlossary(){
+  const g=document.getElementById('glos-grid');
+  g.innerHTML='';
+  GTERMS.forEach(t=>{
+    const d=document.createElement('div');
+    d.className='gterm';
+    d.innerHTML=`<div class="gt-name">${t.name}</div><div class="gt-def">${t.def}</div>`;
+    g.appendChild(d);
+  });
+}
+
+function toggleGlossary(){
+  document.getElementById('glossary-panel').classList.toggle('open');
+}
+
+/* ============================================================
+   RESET
+   ============================================================ */
+function resetAll(){
+  SLIDERS.forEach(s=>{
+    ST.sliders[s.key]=s.val;
+    const sl=document.getElementById(`sl-${s.key}`);
+    const sv=document.getElementById(`sv-${s.key}`);
+    if(sl) sl.value=s.val;
+    if(sv) sv.textContent=s.val;
+  });
+  ST.lastChangedSlider=null;
+  selectCompany('shein');
+  updateCharts();
+  renderS2ScoreCards();
+  const ib=document.getElementById('s2-ib-text');
+  if(ib) ib.innerHTML='Scenario reset to defaults. Move a slider to explore how conditions reshape each company\'s position.';
+  const si=document.getElementById('slider-insight');
+  if(si) si.innerHTML=`<span class="si-icon">💡</span><span class="si-text">Scenario reset. Use the sliders on the Performance Charts tab to model scenarios.</span>`;
+}
+
+/* ============================================================
+   STORY MODE
+   ============================================================ */
+const STORIES=[
+  {t:'The Classic Trade-Off',b:'Traditional SCM theory holds that responsiveness and efficiency are fundamentally in tension. Fast, flexible systems are expensive. Efficient systems are slow. This dashboard tests whether SHEIN truly escapes this constraint — or just shifts it.'},
+  {t:'H&M: The Forecast Machine',b:'H&M represents the traditional model: predict demand months ahead, commit capital at scale for cost efficiency, push product to stores, and accept 28% markdown rates when forecasts miss. 8× inventory turnover reflects capital locked in uncertain stock.'},
+  {t:'Zara: The Fast Responder',b:'Zara disrupted fast fashion with centralized DCs and weekly store replenishment. Lead times fell from industry-average 3–6 months to ~21 days. But Zara still produces based on store manager feedback — it forecasts better, it doesn\'t eliminate forecasting.'},
+  {t:'SHEIN: The Information Machine',b:'SHEIN\'s C2M architecture replaces inventory buffers with information buffers. 100–200 unit micro-batches test real demand. Analytics engines — not analysts — trigger production. Winners scale; losers die quickly and cheaply. Lead time: 7 days. Markdown rate: 5%.'},
+  {t:'The Theoretical Implication',b:'"Responsiveness can be built through information, not only through buffer stock." SHEIN demonstrates that demand uncertainty can be resolved with data before capital is committed — partially escaping the classic responsiveness-efficiency trade-off.'},
+  {t:'The Unresolved Vulnerabilities',b:'The C2M model is operationally powerful but structurally exposed. Sustainability regulation, de minimis tariff reform (US/EU), supplier labour conditions, quality inconsistency, reverse logistics complexity, and algorithmic overreliance represent unresolved structural risks.'},
+];
+let sStep=0;
+
+function openStory(){sStep=0;renderStory();document.getElementById('story-ovl').classList.add('active');}
+function closeStory(){document.getElementById('story-ovl').classList.remove('active');}
+function sNav(d){sStep=Math.max(0,Math.min(STORIES.length-1,sStep+d));renderStory();}
+function renderStory(){
+  const s=STORIES[sStep];
+  document.getElementById('story-ind').textContent=`${sStep+1} / ${STORIES.length}`;
+  document.getElementById('story-t').textContent=s.t;
+  document.getElementById('story-b').textContent=s.b;
+  document.getElementById('s-prev').style.opacity=sStep===0?'0.3':'1';
+  const nb=document.getElementById('s-next');
+  nb.textContent=sStep===STORIES.length-1?'Finish ✓':'Next →';
+  nb.onclick=sStep===STORIES.length-1?closeStory:()=>sNav(1);
+}
+
+/* ============================================================
+   EXEC SUMMARY
+   ============================================================ */
+const EXEC_PTS=[
+  {h:'Core Finding',b:'SHEIN demonstrates that the responsiveness-efficiency trade-off can be partially escaped by substituting information intensity for inventory intensity — validating demand with data before committing capital.'},
+  {h:'C2M vs Forecast: A Structural Difference',b:'H&M\'s 28% markdown rate vs SHEIN\'s 5% is not a tactical failure — it is the structural consequence of forecast-driven production. C2M redesigns the decision logic, not just execution speed.'},
+  {h:'Micro-Batching as Risk Architecture',b:'The LATR model distributes risk across many small test bets rather than concentrating it in a few large seasonal commitments. Inventory risk ∝ batch size × forecast error.'},
+  {h:'Negative C2C Cycle as Financial Advantage',b:'Fast sell-through enables collecting customer revenue before supplier invoices are due — turning the supply chain into a self-financing engine. This is financial, not merely operational, advantage.'},
+  {h:'Zara\'s Middle Position',b:'Zara\'s weekly store-feedback and centralized DC outperforms H&M but underperforms SHEIN under digital-native demand volatility. Physical retail is a liability in a D2C world.'},
+  {h:'Critical Vulnerabilities Remain',b:'Sustainability regulation, de minimis tariff reform, labour conditions, reverse logistics, and algorithmic overreliance represent structural risks that could rapidly restructure SHEIN\'s cost model.'},
+];
+
+function openExec(){
+  const c=document.getElementById('exec-pts');
+  c.innerHTML='';
+  EXEC_PTS.forEach((p,i)=>{
+    const d=document.createElement('div');
+    d.className='ep';
+    d.innerHTML=`<div class="ep-n">${String(i+1).padStart(2,'0')}</div><div><div class="ep-head">${p.h}</div><div class="ep-body">${p.b}</div></div>`;
+    c.appendChild(d);
+  });
+  document.getElementById('exec-ovl').classList.add('active');
+}
+function closeExec(){document.getElementById('exec-ovl').classList.remove('active');}
+
+// Close overlays on backdrop click
+['story-ovl','exec-ovl'].forEach(id=>{
+  document.getElementById(id).addEventListener('click',e=>{
+    if(e.target===e.currentTarget) e.target.classList.remove('active');
+  });
+});
+document.getElementById('zoom-overlay').addEventListener('click',e=>{
+  if(e.target===e.currentTarget) closeZoom();
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+document.addEventListener('DOMContentLoaded',()=>{
+  initSliders();
+  initCharts();
+  renderS2ScoreCards();
+  initGlossary();
+  selectCompany('shein');
+  startNetworkAnim();
+  document.getElementById('slide-1').classList.add('active');
+  document.getElementById('bg-layer').style.background=SLIDE_GRADS[0];
+  // Ensure charts resize when slide-2 becomes visible
+  const origGoSlide=goSlide;
+  // Escape key closes any open overlay
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){
+      closeZoom(); closeCardZoom();
+      document.getElementById('story-ovl').classList.remove('active');
+      document.getElementById('exec-ovl').classList.remove('active');
+    }
+  });
+});
+</script>
+</body>
+</html>
